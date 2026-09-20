@@ -29,14 +29,16 @@ public class Explosion extends GameObject {
         BossAlien.class, getImage(ImageKey.EXPLOSION_3).get()
     );
 
+    private static final Color TRANSPARENT_RED = new Color(124, 0, 0, 0);
+    private static final Color TRANSPARENT_GRAY = new Color(124, 124, 124, 124);
     private static final Color TRANSPARENT_BLACK = new Color(0, 0, 0, 0);
     private static final Map<Class<?>, ColorTransition> colorTransitions = Map.of(
         Asteroid.class,
-        new ColorTransition(List.of(Color.ORANGE, Color.YELLOW, Color.RED, TRANSPARENT_BLACK)),
+        new ColorTransition(List.of(Color.ORANGE, Color.YELLOW, TRANSPARENT_RED, TRANSPARENT_BLACK)),
         Alien.class,
-        new ColorTransition(List.of(Color.GREEN, Color.YELLOW, Color.RED, TRANSPARENT_BLACK)),
+        new ColorTransition(List.of(Color.GREEN, Color.YELLOW, TRANSPARENT_RED, TRANSPARENT_BLACK)),
         BossAlien.class,
-        new ColorTransition(List.of(Color.BLUE, Color.LIGHT_GRAY, Color.DARK_GRAY, TRANSPARENT_BLACK))
+        new ColorTransition(List.of(Color.BLUE, Color.LIGHT_GRAY, TRANSPARENT_GRAY, TRANSPARENT_BLACK))
     );
     private final GameObject deadObject;
     private final double angularVelocity;

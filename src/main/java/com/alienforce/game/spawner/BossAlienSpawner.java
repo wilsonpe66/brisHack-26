@@ -6,6 +6,7 @@ import com.alienforce.entities.Player;
 import com.alienforce.game.WorldState;
 import com.alienforce.motion.Position;
 import com.alienforce.motion.Velocity;
+import com.alienforce.utils.GameLevel;
 
 public class BossAlienSpawner extends AlienSpawner {
 
@@ -16,7 +17,8 @@ public class BossAlienSpawner extends AlienSpawner {
     @Override
     protected Alien fromPosition(final Position position, final Player player) {
         final double angle = player.getPosition().minus(position).getRotation();
-        final double alienSpeed = worldState.gameLevel().bossAlien().speed();
-        return new BossAlien(worldState, position, Velocity.fromAngleAndSpeed(angle, alienSpeed), player);
+        final GameLevel gameLevel = worldState.gameLevel();
+        final double alienSpeed = gameLevel.bossAlien().speed();
+        return new BossAlien(gameLevel, position, Velocity.fromAngleAndSpeed(angle, alienSpeed), player);
     }
 }

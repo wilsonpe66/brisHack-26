@@ -6,6 +6,7 @@ import com.alienforce.assets.ImageKey;
 import com.alienforce.assets.SoundEffectKey;
 import com.alienforce.assets.SoundManager;
 import com.alienforce.entities.amo.Bullet;
+import com.alienforce.game.Game;
 import com.alienforce.game.WorldState;
 import com.alienforce.motion.Position;
 import com.alienforce.motion.Velocity;
@@ -13,13 +14,14 @@ import com.alienforce.utils.AlienConstants;
 import com.alienforce.utils.GameLevel;
 import com.alienforce.utils.ShootConstants;
 import java.awt.Image;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 public class Alien extends GameObject implements Wrappable, SelfDefendable {
 
     private final static Image sprite = getImage(ImageKey.ALIEN).get();
 
-    protected final WorldState worldState;
+    protected final GameLevel gameLevel;
 
     protected final Player player;
     /**
@@ -38,18 +40,24 @@ public class Alien extends GameObject implements Wrappable, SelfDefendable {
     /**
      * Spawn from side of screen with given position and initial velocity.
      */
-    public Alien(final WorldState worldState, final Position position, final Velocity velocity, final Player player) {
+    public Alien(final GameLevel gameLevel, final Position position, final Velocity velocity, final Player player) {
         super();
-        this.worldState = worldState;
+        Objects.requireNonNull(gameLevel, "worldState can not be null");
+        Objects.requireNonNull(position, "position can not be null");
+        Objects.requireNonNull(velocity, "velocity can not be null");
+        Objects.requireNonNull(player, "player can not be null");
+
+        this.gameLevel = gameLevel;
         this.player = player;
         setPosition(position);
         setVelocity(velocity);
         setRotationAngle(velocity.getRotation());
+        final double ss = 1 + .5 * Math.random();
         setRadius(20);
         setHealth(100);
         setScale(0.5);
         shootCooldown = 0;
-        noShootTimer = worldState.gameLevel().alien().shootConstants().spawnNoShootFrames();
+        noShootTimer = gameLevel.alien().shootConstants().spawnNoShootFrames();
         targetUpdateTimer = 0;
     }
 
@@ -62,7 +70,6 @@ public class Alien extends GameObject implements Wrappable, SelfDefendable {
             return Stream.of();
         }
 
-        final GameLevel gameLevel = worldState.gameLevel();
         final ShootConstants shootConstants = gameLevel.alien().shootConstants();
         shootCooldown = shootConstants.shootCooldownFrames();
 
@@ -84,7 +91,6 @@ public class Alien extends GameObject implements Wrappable, SelfDefendable {
             noShootTimer--;
         }
         final double targetAngle = player.getPosition().minus(getPosition()).getRotation();
-        final GameLevel gameLevel = worldState.gameLevel();
         final AlienConstants alienConstants = gameLevel.alien();
         setVelocity(Velocity.fromAngleAndSpeed(targetAngle, alienConstants.speed()));
         final double reservationRationFactor = .2;

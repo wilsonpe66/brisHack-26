@@ -1,47 +1,43 @@
 package com.alienforce.entities;
 
+import static com.alienforce.assets.AssetManager.getImage;
+
 import com.alienforce.assets.ImageKey;
 import com.alienforce.assets.SoundEffectKey;
 import com.alienforce.assets.SoundManager;
 import com.alienforce.entities.amo.Bullet;
-import com.alienforce.game.WorldState;
 import com.alienforce.motion.Position;
 import com.alienforce.motion.Velocity;
 import com.alienforce.utils.GameLevel;
 import com.alienforce.utils.ShootConstants;
-
 import java.awt.Image;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static com.alienforce.assets.AssetManager.getImage;
-
 public class BossAlien extends Alien {
 
     private final static List<Image> sprites = List.of(
-            getImage(ImageKey.ALIEN_BOSS_1).get(),
-            getImage(ImageKey.ALIEN_BOSS_2).get(),
-            getImage(ImageKey.ALIEN_BOSS_3).get(),
-            getImage(ImageKey.ALIEN_BOSS_4).get(),
-            getImage(ImageKey.ALIEN_BOSS_5).get()
+        getImage(ImageKey.ALIEN_BOSS_1).get(),
+        getImage(ImageKey.ALIEN_BOSS_2).get(),
+        getImage(ImageKey.ALIEN_BOSS_3).get(),
+        getImage(ImageKey.ALIEN_BOSS_4).get(),
+        getImage(ImageKey.ALIEN_BOSS_5).get()
     );
-
-    final GameLevel gameLevel;
 
     /**
      * Spawn from side of screen with given position and initial velocity.
      */
-    public BossAlien(final WorldState worldState, final Position position, final Velocity velocity, final Player player) {
-        super(worldState, position, velocity, player);
-        setRadius(60);
+    public BossAlien(final GameLevel gameLevel, final Position position, final Velocity velocity, final Player player) {
+        super(gameLevel, position, velocity, player);
+        final double ss = .65 + .8 * Math.random();
+        setRadius(60* ss);
         setHealth(200);
-        setScale(.2);
-        gameLevel = worldState.gameLevel();
+        setScale(.2* ss);
     }
 
     @Override
     public Image getSprite() {
-        return sprites.get(Math.clamp((int) (gameLevel.levelNumber() / 3.4), 0, 4));
+        return sprites.get(Math.clamp((int) (gameLevel.levelNumber() * 0.294117647058823529412), 0, 4));
     }
 
     /**

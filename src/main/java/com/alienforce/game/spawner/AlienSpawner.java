@@ -29,7 +29,7 @@ public class AlienSpawner implements Spawner<Alien> {
     protected Alien fromPosition(final Position position, final Player player) {
         final double angle = player.getPosition().minus(position).getRotation();
         final double alienSpeed = worldState.gameLevel().alien().speed();
-        return new Alien(worldState, position, Velocity.fromAngleAndSpeed(angle, alienSpeed), player);
+        return new Alien(worldState.gameLevel(), position, Velocity.fromAngleAndSpeed(angle, alienSpeed), player);
     }
 
     /// spawn an alien at a random side of the screen
