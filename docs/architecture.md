@@ -47,7 +47,7 @@ Main
 
 ## Assets
 
-`AssetManager` loads images and WAV clips with typed `ImageKey`, `SoundEffectKey`, and `SoundLoopKey` values. Maven packages resources from `src/main/resource/com/alienforce/assets` into the executable JAR beneath `com/alienforce/assets`.
+`AssetManager` loads images and WAV clips with typed `ImageKey`, `SoundEffectKey`, and `SoundLoopKey` values. Maven packages resources from `../src/main/resources` into the executable JAR beneath `com/alienforce/assets`.
 
 The active `ImageKey` entries cover three window icons, three explosion effects, the standard alien, five boss aliens, four asteroids, three planets, six player ships, six missiles, and the space background. `Game` loads the 16 × 16, 32 × 32, and 64 × 64 boss-alien-derived icons through `ICON_16`, `ICON_32`, and `ICON_64`, then passes the ordered list to `JFrame.setIconImages` so the window manager can choose an appropriate size.
 
