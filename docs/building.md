@@ -16,7 +16,7 @@ From the repository root:
 mvn clean package
 ```
 
-The Maven Shade plugin sets `com.alienforce.Main` as the entry point, bundles runtime dependencies, and writes the executable `target/alien-force.jar`. Images and sounds from `src/main/resource/com/alienforce/assets` are copied onto the classpath under `com/alienforce/assets`.
+The Maven Shade plugin sets `com.alienforce.Main` as the entry point, bundles runtime dependencies, and writes the executable `target/alien-force.jar`. Images and sounds from `../src/main/resources` are copied onto the classpath under `com/alienforce/assets`.
 
 ## Run
 
@@ -52,7 +52,7 @@ src/main/resource/com/alienforce/assets/
 └── sounds/          # music loops and sound effects
 ```
 
-Maven copies every file below `src/main/resource/com/alienforce/assets`. The three planet PNGs are mapped by `ImageKey.PLANET_1` through `PLANET_3` and loaded by `Planet`. The window icons are mapped by `ImageKey.ICON_16` through `ICON_64` and loaded by `Game`. The explosion sprites are mapped by `ImageKey.EXPLOSION_1` through `EXPLOSION_3` and selected by `Explosion` according to the destroyed object's class. All of these resources are included in the shaded JAR.
+Maven copies every file below `../src/main/resources`. The three planet PNGs are mapped by `ImageKey.PLANET_1` through `PLANET_3` and loaded by `Planet`. The window icons are mapped by `ImageKey.ICON_16` through `ICON_64` and loaded by `Game`. The explosion sprites are mapped by `ImageKey.EXPLOSION_1` through `EXPLOSION_3` and selected by `Explosion` according to the destroyed object's class. All of these resources are included in the shaded JAR.
 
 ## Build the Ubuntu package
 
