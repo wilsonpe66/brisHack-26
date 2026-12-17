@@ -28,9 +28,11 @@ public class Planet extends GameObject {
         getImage(ImageKey.PLANET_1).get(),
         getImage(ImageKey.PLANET_2).get(),
         getImage(ImageKey.PLANET_3).get(),
-        getImage(ImageKey.PLANET_1).get(),
-        getImage(ImageKey.PLANET_2).get(),
-        getImage(ImageKey.PLANET_3).get()
+        getImage(ImageKey.PLANET_4).get(),
+        getImage(ImageKey.PLANET_5).get(),
+        getImage(ImageKey.PLANET_6).get(),
+        getImage(ImageKey.PLANET_7).get(),
+        getImage(ImageKey.PLANET_8).get()
     );
     @Getter
     final Color color;
