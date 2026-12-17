@@ -11,7 +11,6 @@ import com.alienforce.entities.Planet;
 import com.alienforce.entities.Player;
 import com.alienforce.input.InputHandler;
 import com.alienforce.leaderboard.LeaderboardStore;
-import com.alienforce.motion.Position;
 import com.alienforce.utils.ColorTransition;
 import com.alienforce.utils.Constants;
 import com.alienforce.utils.CustomFonts;
@@ -24,9 +23,13 @@ import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.geom.AffineTransform;
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
+import java.util.Random;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 
@@ -36,7 +39,15 @@ public class GamePanel extends JPanel implements ActionListener {
     private static final ColorTransition colorTransition = new ColorTransition(List.of(
         Color.YELLOW, Color.CYAN, Color.RED, Color.YELLOW
     ));
+    private static final Random random = new Random();
+
     private static double pauseTime = 0;
+    private final Lazy<Set<StarPosition>> stars = Lazy.of(() -> IntStream
+        .range(0, 300)
+        .mapToObj(_ -> new StarPosition(
+            random.nextInt(0, Constants.WIDTH), random.nextInt(0, Constants.HEIGHT)
+        ))
+        .collect(Collectors.toUnmodifiableSet()));
     private final Timer gameTimer;
     private final InputHandler inputHandler;
     private final Game game;
@@ -179,7 +190,12 @@ public class GamePanel extends JPanel implements ActionListener {
     }
 
     private void drawBackground(final Graphics graphics) {
-        graphics.drawImage(SPACE_BACKGROUND, 0, 0, Constants.WIDTH, Constants.HEIGHT, this);
+        graphics.setColor(Color.WHITE);
+        stars
+            .get()
+            .stream()
+            .flatMap(Collection::stream)
+            .forEach(star -> graphics.drawRect(star.x(), star.y(), 2, 2));
     }
 
     private void drawHud(final Graphics graphics) {
@@ -225,6 +241,10 @@ public class GamePanel extends JPanel implements ActionListener {
         if (worldState.isPaused()) {
             showPauseAction(graphics);
         }
+    }
+
+    record StarPosition(int x, int y) {
+
     }
 
 }

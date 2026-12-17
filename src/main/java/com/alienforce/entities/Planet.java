@@ -3,6 +3,7 @@ package com.alienforce.entities;
 import static com.alienforce.assets.AssetManager.getImage;
 import static com.alienforce.game.GamePanel.getAffineTransform;
 
+import com.alienforce.assets.AssetManager;
 import com.alienforce.assets.ImageKey;
 import com.alienforce.assets.SoundEffectKey;
 import com.alienforce.assets.SoundManager;
@@ -14,26 +15,32 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.geom.AffineTransform;
+import java.security.SecureRandom;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
+import java.util.stream.Stream;
 import lombok.Getter;
 
 
 public class Planet extends GameObject {
 
-    private static final Random random = new Random();
+    private static final Random random = new SecureRandom();
 
-    private final static List<Image> sprites = List.of(
-        getImage(ImageKey.PLANET_1).get(),
-        getImage(ImageKey.PLANET_2).get(),
-        getImage(ImageKey.PLANET_3).get(),
-        getImage(ImageKey.PLANET_4).get(),
-        getImage(ImageKey.PLANET_5).get(),
-        getImage(ImageKey.PLANET_6).get(),
-        getImage(ImageKey.PLANET_7).get(),
-        getImage(ImageKey.PLANET_8).get()
-    );
+    private final static List<Image> sprites = Stream.of(
+        ImageKey.PLANET_1,
+        ImageKey.PLANET_2,
+        ImageKey.PLANET_3,
+        ImageKey.PLANET_4,
+        ImageKey.PLANET_5,
+        ImageKey.PLANET_6,
+        ImageKey.PLANET_7,
+        ImageKey.PLANET_8
+    )
+        .map(AssetManager::getImage)
+        .filter(Optional::isPresent)
+        .map(Optional::get)
+        .toList();
     @Getter
     final Color color;
     private final Image sprite;
