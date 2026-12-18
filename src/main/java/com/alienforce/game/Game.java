@@ -8,6 +8,7 @@ import com.alienforce.entities.Player;
 import com.alienforce.input.GamePadManager;
 import com.alienforce.leaderboard.LeaderboardStore;
 import com.alienforce.utils.Settings;
+import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -30,6 +31,7 @@ import java.util.stream.Collector;
 import java.util.stream.IntStream;
 import javax.swing.AbstractAction;
 import javax.swing.ActionMap;
+import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.DefaultListModel;
 import javax.swing.InputMap;
@@ -40,6 +42,7 @@ import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JRootPane;
+import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.KeyStroke;
@@ -366,7 +369,16 @@ public class Game extends JFrame {
             );
 
             final JScrollPane nameScrollPane = new JScrollPane(nameField);
-            subPanel.add(nameScrollPane);
+            nameScrollPane.setBorder(BorderFactory.createLineBorder(Themes.TABLE_GRID));
+            nameScrollPane.getViewport().setBackground(Themes.TABLE_BACKGROUND);
+
+            final JScrollBar nameScrollBar = nameScrollPane.getVerticalScrollBar();
+            nameScrollBar.setBackground(Themes.SCROLLBAR_TRACK);
+            nameScrollBar.setUnitIncrement(28);
+            nameScrollBar.setUI(new DarkScrollBarUI());
+            subPanel.setLayout(new BorderLayout());
+            subPanel.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 20));
+            subPanel.add(nameScrollPane, BorderLayout.CENTER);
 
             nameField.setFont(ARIA_BOLD);
             nameField.setBackground(Color.GRAY);
