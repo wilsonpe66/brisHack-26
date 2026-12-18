@@ -107,7 +107,7 @@ public class GamePanel extends JPanel implements ActionListener {
     }
 
     private static void drawStaminaBar(final Graphics graphics, final Player player) {
-        graphics.setColor(Color.CYAN);
+        graphics.setColor(player.isContinuousFireCoolingDown() ? Color.DARK_GRAY : Color.CYAN);
         final int X_RIGHT_MARGIN = 10;
         final int MAX_HEALTH = 100;
         final int startX = Constants.WIDTH - 2 * MAX_HEALTH - X_RIGHT_MARGIN;
@@ -117,6 +117,15 @@ public class GamePanel extends JPanel implements ActionListener {
         graphics.fillRect(startX, 40, 2 * player.getStamina(), 10);
         graphics.setColor(Color.YELLOW);
         graphics.drawRect(startX, 40, 2 * MAX_HEALTH, 10);
+
+        if (player.isContinuousFireCoolingDown()) {
+            graphics.setFont(CustomFonts.PLAIN_24);
+            graphics.drawString(
+                    "Continuous fire cooldown: %ds".formatted(player.getContinuousFireCooldownSeconds()),
+                    startX - 145,
+                    78
+            );
+        }
     }
 
     private static void showPauseAction(final Graphics graphics) {

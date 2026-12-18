@@ -19,6 +19,7 @@ import lombok.Setter;
 
 import java.awt.Image;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -35,8 +36,13 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
             getImage(ImageKey.SPACE_SHIP_6).get()
     );
 
-    @Getter
-    private int stamina;
+    private static final long MAX_CONTINUOUS_FIRE_NANOS = TimeUnit.SECONDS.toNanos(10);
+    private static final long CONTINUOUS_FIRE_COOLDOWN_NANOS = TimeUnit.SECONDS.toNanos(10);
+
+    private long continuousFireRemainingNanos = MAX_CONTINUOUS_FIRE_NANOS;
+    private long continuousFireCooldownEndsAtNanos = 0;
+    private long lastContinuousFireUpdateNanos = System.nanoTime();
+    private boolean continuousFireWasActive = false;
 
     private final WorldState worldState;
 
@@ -56,7 +62,6 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
         setRotationAngle(-PiConstants.PID2); // straight up in radians
         setRadius(25);
         setHealth(100);
-        stamina = 10;
         setScale(0.5); // make player sprite smaller
         score = 0;
     }
@@ -69,8 +74,62 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
         score += offset;
     }
 
-    public void incrementStamina(final int offset) {
-        stamina = Math.clamp(offset + stamina, 0, 100);
+    public int getStamina() {
+        return (int) Math.round(100.0 * continuousFireRemainingNanos / MAX_CONTINUOUS_FIRE_NANOS);
+    }
+
+    public boolean isContinuousFireCoolingDown() {
+        return continuousFireCooldownEndsAtNanos > 0;
+    }
+
+    public int getContinuousFireCooldownSeconds() {
+        if (!isContinuousFireCoolingDown()) {
+            return 0;
+        }
+
+        final long remainingNanos = Math.max(0, continuousFireCooldownEndsAtNanos - System.nanoTime());
+        return (int) Math.ceil((double) remainingNanos / TimeUnit.SECONDS.toNanos(1));
+    }
+
+    /**
+     * Updates the continuous-fire stamina and reports whether continuous fire may shoot this frame.
+     * Stamina drains and recharges in real time at the same one-second-per-second rate.
+     */
+    public boolean updateContinuousFire(final boolean requested) {
+        final long now = System.nanoTime();
+        final long elapsed = Math.max(0, now - lastContinuousFireUpdateNanos);
+        lastContinuousFireUpdateNanos = now;
+
+        if (isContinuousFireCoolingDown()) {
+            continuousFireWasActive = false;
+            if (now < continuousFireCooldownEndsAtNanos) {
+                return false;
+            }
+
+            continuousFireCooldownEndsAtNanos = 0;
+            continuousFireRemainingNanos = MAX_CONTINUOUS_FIRE_NANOS;
+        } else if (continuousFireWasActive) {
+            continuousFireRemainingNanos = Math.max(0, continuousFireRemainingNanos - elapsed);
+            if (continuousFireRemainingNanos == 0) {
+                continuousFireCooldownEndsAtNanos = now + CONTINUOUS_FIRE_COOLDOWN_NANOS;
+                continuousFireWasActive = false;
+                return false;
+            }
+        } else {
+            continuousFireRemainingNanos = Math.min(
+                    MAX_CONTINUOUS_FIRE_NANOS,
+                    continuousFireRemainingNanos + elapsed
+            );
+        }
+
+        continuousFireWasActive = requested;
+        return requested;
+    }
+
+    /** Prevents paused wall-clock time from draining or recharging continuous-fire stamina. */
+    public void suspendContinuousFireTimer() {
+        lastContinuousFireUpdateNanos = System.nanoTime();
+        continuousFireWasActive = false;
     }
 
     @Override

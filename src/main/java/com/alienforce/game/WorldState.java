@@ -105,11 +105,12 @@ public class WorldState {
 
         final boolean superShootPressed = inputHandler.isSuperShootPressed();
         final boolean shootPressed = inputHandler.isShootPressed();
+        final boolean continuousFireAvailable = player.updateContinuousFire(superShootPressed);
         if (!superShootPressed && !shootPressed) {
             return;
         }
 
-        (superShootPressed ? player.shootIgnoreCoolDown() : player.shoot())
+        (continuousFireAvailable ? player.shootIgnoreCoolDown() : shootPressed ? player.shoot() : Stream.<Bullet>empty())
                 .filter(GameObject.class::isInstance)
                 .forEach(bullet -> {
                     objects.add((GameObject) bullet);
@@ -232,6 +233,7 @@ public class WorldState {
         SoundManager.togglePauseLooping(isPaused);
 
         if (isPaused) {
+            player.suspendContinuousFireTimer();
             return;
         }
 
