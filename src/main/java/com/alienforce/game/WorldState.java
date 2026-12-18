@@ -224,7 +224,7 @@ public class WorldState {
 
         if (inputHandler.isMuteTogglePressed()) {
             if (!isMuteTogglePressedState) {
-                Settings.muted = !Settings.muted;
+                SoundManager.setMuted(!Settings.muted);
                 isMuteTogglePressedState = true;
             }
         } else {

@@ -21,6 +21,14 @@ public record SuperClip(SoundKey soundKey, Clip clip) {
         clip.setFramePosition(frames);
     }
 
+    public int framePosition() {
+        return clip.getFramePosition();
+    }
+
+    public int frameLength() {
+        return clip.getFrameLength();
+    }
+
     public boolean isLoopable() {
         return soundKey instanceof SoundLoopKey;
     }
