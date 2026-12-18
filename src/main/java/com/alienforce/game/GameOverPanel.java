@@ -20,22 +20,11 @@ import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
-import javax.swing.plaf.basic.BasicArrowButton;
-import javax.swing.plaf.basic.BasicScrollBarUI;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 
-public class GameOverPanel extends JPanel {
-
-    private static final Color TABLE_BACKGROUND = new Color(18, 22, 31);
-    private static final Color TABLE_ALTERNATE_BACKGROUND = new Color(24, 30, 42);
-    private static final Color TABLE_HEADER_BACKGROUND = new Color(37, 45, 61);
-    private static final Color TABLE_FOREGROUND = new Color(232, 238, 247);
-    private static final Color TABLE_GRID = new Color(57, 68, 88);
-    private static final Color TABLE_SELECTION = new Color(40, 86, 112);
-    private static final Color SCROLLBAR_TRACK = new Color(22, 27, 38);
-    private static final Color SCROLLBAR_THUMB = new Color(83, 98, 124);
+public class GameOverPanel extends JPanel implements Themes {
 
     private final JLabel scoreLabel;
     private final DefaultTableModel leaderboardModel;
@@ -187,35 +176,4 @@ public class GameOverPanel extends JPanel {
         }
     }
 
-    private static final class DarkScrollBarUI extends BasicScrollBarUI {
-
-        @Override
-        protected void configureScrollBarColors() {
-            trackColor = SCROLLBAR_TRACK;
-            thumbColor = SCROLLBAR_THUMB;
-            thumbDarkShadowColor = TABLE_GRID;
-            thumbHighlightColor = new Color(105, 121, 151);
-            thumbLightShadowColor = SCROLLBAR_THUMB;
-        }
-
-        @Override
-        protected JButton createDecreaseButton(final int direction) {
-            return createArrowButton(direction);
-        }
-
-        @Override
-        protected JButton createIncreaseButton(final int direction) {
-            return createArrowButton(direction);
-        }
-
-        private JButton createArrowButton(final int direction) {
-            return new BasicArrowButton(
-                direction,
-                SCROLLBAR_TRACK,
-                TABLE_GRID,
-                TABLE_FOREGROUND,
-                SCROLLBAR_TRACK
-            );
-        }
-    }
 }
