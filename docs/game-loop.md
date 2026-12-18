@@ -12,7 +12,7 @@ An active update runs these phases:
 shooting → alien shooting → spawning → entity updates → collisions → removal → level update
 ```
 
-1. **Shooting:** normal or cooldown-free player projectile patterns are added to both the render/collision and update sets.
+1. **Shooting:** continuous-fire stamina is drained or recharged from elapsed real time. An available continuous-fire request bypasses the per-shot delay; otherwise a simultaneous normal-fire request falls back to the level cooldown. New projectiles are added to both the render/collision and update sets.
 2. **Alien shooting:** every live `Alien`, including `BossAlien`, may return projectiles. New bullets are collected before insertion to avoid modifying the set during iteration.
 3. **Spawning:** asteroids use the global one-second interval. Normal and boss aliens each use the current level's initial delay and recurring interval.
 4. **Updates:** background objects and active world objects run `update()`.
@@ -34,7 +34,7 @@ Level thresholds and all per-level projectile/enemy tuning are documented in [Co
 
 ## Reset
 
-Starting a new round clears held input flags, stops the thruster loop, and constructs a new `WorldState` with a new centered player, fresh object/background/explosion sets, level 1, 100 health, zero score, and new spawn timing. `GamePanel`, its `InputHandler`, and the existing `LeaderboardStore` are retained.
+Starting a new round clears held input flags, stops the thruster loop, and constructs a new `WorldState` with a new centered player, fresh object/background/explosion sets, displayed level 1 (internal level 0), 100 health, a full ten-second continuous-fire reserve, zero score, and new spawn timing. `GamePanel`, its `InputHandler`, and the existing `LeaderboardStore` are retained.
 
 From game over, **Retry** starts that fresh world with the currently selected player. **Switch User** creates the fresh world first and then opens the player-selection dialog; canceling the selection does not start the timer.
 

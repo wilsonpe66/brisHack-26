@@ -27,13 +27,13 @@ When names already exist, PLAY opens a modal **Select Player** form. It shows th
 
 `GamePanel` renders, in order:
 
-1. the stretched space-background image
-2. three `Planet` objects rendered with randomly selected ocean, rocky, or volcanic planet sprites
-3. moving, expanding class-specific explosion sprites and colored underlays from the dedicated explosion set
+1. a lazily generated field of 300 white stars on the panel's black background
+2. three `Planet` objects rendered with random selections from eight transparent planet sprites
+3. moving, expanding realistic orange-fire, green-plasma, or blue-energy explosion sprites and colored underlays
 4. every live sprite using position, rotation, and scale transforms
 5. the HUD and, when applicable, an animated PAUSED overlay
 
-The HUD shows the score and player name on the left, level in the center, and a red/green health bar on the right.
+The HUD shows the score and player name on the left, level in the center, and health plus continuous-fire stamina bars on the right. Continuous fire has a ten-second reserve. During its forced ten-second cooldown, the stamina background turns dark gray and a seconds countdown appears below the bars; normal fire remains available.
 
 The PAUSED title cycles from yellow to cyan to red and back to yellow using the shared `ColorTransition` interpolation utility.
 
@@ -44,12 +44,12 @@ If the window loses focus after the player has scored, the game automatically pa
 When player health reaches zero, the game timer stops and the score is persisted. `GameOverPanel` displays:
 
 - the last score and reached level
-- a non-editable table of up to ten top records with player, score, level, and an `MM-dd` date
+- a non-editable dark-themed table of up to ten top records with player, score, level, and an `MM-dd` date
 - RETRY, SWITCH USER, Full Screen/Restore Screen, and GIVE UP buttons
 
 RETRY constructs a fresh game world and starts immediately with the same player. SWITCH USER constructs a fresh world and opens the player-selection form before starting.
 
-The ranking sorts by score descending, then timestamp descending. Each stored record includes player name, score, reached level, and creation time; the ten highest-ranked records are retained on disk.
+The leaderboard uses alternating dark rows, high-contrast text, dark headers and scrollbar controls, subtle grid lines, and a blue selection state. Numeric/date columns are centered while player names remain left-aligned. The ranking sorts by score descending, then timestamp descending. Each stored record includes player name, score, reached level, and creation time; the ten highest-ranked records are retained on disk.
 
 When game over opens, gameplay music stops and menu music resumes.
 

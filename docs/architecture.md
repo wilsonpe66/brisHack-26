@@ -47,9 +47,9 @@ Main
 
 ## Assets
 
-`AssetManager` loads images and WAV clips with typed `ImageKey`, `SoundEffectKey`, and `SoundLoopKey` values. Maven packages resources from `../src/main/resources` into the executable JAR beneath `com/alienforce/assets`.
+`AssetManager` loads images and WAV clips with typed `ImageKey`, `SoundEffectKey`, and `SoundLoopKey` values. Maven packages resources from `src/main/resources/com/alienforce/assets` into the executable JAR beneath `com/alienforce/assets`.
 
-The active `ImageKey` entries cover three window icons, three explosion effects, the standard alien, five boss aliens, four asteroids, three planets, six player ships, six missiles, and the space background. `Game` loads the 16 × 16, 32 × 32, and 64 × 64 boss-alien-derived icons through `ICON_16`, `ICON_32`, and `ICON_64`, then passes the ordered list to `JFrame.setIconImages` so the window manager can choose an appropriate size.
+The active `ImageKey` entries cover three window icons, three explosion effects, the standard alien, five boss aliens, four asteroids, eight planets, six player ships, six missiles, and the menu space background. `Game` loads the 16 × 16, 32 × 32, and 64 × 64 boss-alien-derived icons through `ICON_16`, `ICON_32`, and `ICON_64`, then passes the ordered list to `JFrame.setIconImages` so the window manager can choose an appropriate size.
 
 `Explosion` maps asteroid, standard-alien, and boss-alien deaths to `EXPLOSION_1`, `EXPLOSION_2`, and `EXPLOSION_3`, respectively. The same classes select orange, green, or blue-based `ColorTransition` ramps beneath their sprite effects.
 
@@ -60,8 +60,13 @@ The 500 × 500 RGBA planet images are stored in `images/planet/`:
 | `PLANET_1` | `ocean.png` | Blue ocean planet with islands, clouds, and storms |
 | `PLANET_2` | `rocky.png` | Rust-colored cratered desert planet |
 | `PLANET_3` | `volcanic.png` | Dark volcanic planet with glowing lava |
+| `PLANET_4` | `iron-dune.png` | Rust-red iron-rich world with dark impact basins |
+| `PLANET_5` | `pelagos.png` | Deep-blue ocean world with islands and spiral storms |
+| `PLANET_6` | `cryostone.png` | Glaciated super-Earth with exposed dark rock |
+| `PLANET_7` | `aerion.png` | Teal and cream mini-Neptune with atmospheric bands |
+| `PLANET_8` | `verdantis.png` | Temperate ocean-and-continent world with green terrain |
 
-All three planet files preserve transparent pixels outside their circular atmospheric rims. `Planet` loads the three keyed images, and each background object randomly selects one when constructed. `GamePanel` renders the selected image with the standard position, rotation, and scale transform before drawing explosions and active gameplay objects.
+All eight planet files preserve transparent pixels outside their circular atmospheric rims. `Planet` loads the eight keyed images, and each background object randomly selects one when constructed. `GamePanel` renders the selected image over a procedurally generated starfield with the standard position, rotation, and scale transform before drawing explosions and active gameplay objects.
 
 ## Persistence
 

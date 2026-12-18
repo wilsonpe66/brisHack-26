@@ -16,7 +16,7 @@ From the repository root:
 mvn clean package
 ```
 
-The Maven Shade plugin sets `com.alienforce.Main` as the entry point, bundles runtime dependencies, and writes the executable `target/alien-force.jar`. Images and sounds from `../src/main/resources` are copied onto the classpath under `com/alienforce/assets`.
+The Maven Shade plugin sets `com.alienforce.Main` as the entry point, bundles runtime dependencies, and writes the executable `target/alien-force.jar`. Images and sounds from `src/main/resources/com/alienforce/assets` are copied onto the classpath under `com/alienforce/assets`.
 
 ## Run
 
@@ -38,21 +38,21 @@ src/main/java/com/alienforce/
 ├── motion/       # position and velocity value types
 └── utils/        # constants, level tuning, color transitions, settings, fonts
 
-src/main/resource/com/alienforce/assets/
+src/main/resources/com/alienforce/assets/
 ├── images/
 │   ├── asteroid/    # four asteroid sprites
 │   ├── boss-alien/  # five boss sprites
-│   ├── explosion/   # three 100x100 class-specific explosion sprites
+│   ├── explosion/   # three realistic 100x100 transparent explosion sprites
 │   ├── icon/        # 16px, 32px, and 64px window icons
 │   ├── missile/     # six projectile sprites
-│   ├── planet/      # three 500x500 RGBA gameplay-background sprites
+│   ├── planet/      # eight 500x500 transparent RGBA background sprites
 │   ├── spaceship/   # six player-ship sprites
 │   ├── shipGreen_manned.png
 │   └── spacebackground.png
 └── sounds/          # music loops and sound effects
 ```
 
-Maven copies every file below `../src/main/resources`. The three planet PNGs are mapped by `ImageKey.PLANET_1` through `PLANET_3` and loaded by `Planet`. The window icons are mapped by `ImageKey.ICON_16` through `ICON_64` and loaded by `Game`. The explosion sprites are mapped by `ImageKey.EXPLOSION_1` through `EXPLOSION_3` and selected by `Explosion` according to the destroyed object's class. All of these resources are included in the shaded JAR.
+Maven copies every file below `src/main/resources/com/alienforce/assets`. The eight planet PNGs are mapped by `ImageKey.PLANET_1` through `PLANET_8` and loaded by `Planet`. The window icons are mapped by `ImageKey.ICON_16` through `ICON_64` and loaded by `Game`. The transparent explosion sprites are mapped by `ImageKey.EXPLOSION_1` through `EXPLOSION_3` and selected by `Explosion` according to the destroyed object's class. All of these resources are included in the shaded JAR.
 
 ## Build the Ubuntu package
 

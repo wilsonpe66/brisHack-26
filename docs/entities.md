@@ -16,7 +16,7 @@ Collisions are detected as circle overlaps in `WorldState`; both objects then re
 
 The player starts at (750, 450), facing upward, with radius 25, health 100, and scale 0.5. It accelerates forward, rotates, slows through velocity decay when not thrusting, and wraps at screen edges.
 
-Firing behavior comes from the current `GameLevel`. Normal fire observes the configured cooldown; super fire skips that cooldown. Higher levels select wider projectile patterns, faster projectiles, and different ship/missile sprites.
+Firing behavior comes from the current `GameLevel`. Normal fire observes the configured cooldown. Continuous fire uses the same level-selected projectile pattern without that per-shot delay, but it is limited by a ten-second stamina reserve. The reserve drains in real time while continuous fire is active and recharges at one second per idle second. Fully exhausting it starts a ten-second cooldown during which continuous fire is disabled; normal fire remains available. After cooldown, stamina returns fully charged. Pausing freezes the stamina clock. Higher levels select wider projectile patterns, faster projectiles, and different ship/missile sprites.
 
 Damage rules:
 
@@ -62,11 +62,11 @@ Explosion progress increases by 0.02 per update and expires after passing 3, whi
 
 ## Background planets
 
-`WorldState` creates three `Planet` objects at random positions and updates them separately from active gameplay objects. Each instance randomly selects the ocean, rocky, or volcanic planet sprite, starts at a random rotation, and uses a random scale from 0.25 up to 1.0. Its base radius is randomly chosen from 100 up to 300 pixels, while its update cycle slowly pulses the effective radius. Its velocity is zero, it has no collision response, and `GamePanel` renders the selected planet image behind explosions and active sprites. The stored color remains available for an oval fallback if a background sprite is absent.
+`WorldState` creates three `Planet` objects at random positions and updates them separately from active gameplay objects. Each instance randomly selects one of eight transparent sprites: ocean, rocky, volcanic, iron-dune, pelagos, cryostone, aerion, or verdantis. It starts at a random rotation and uses a random scale from 0.25 up to 1.0. Its base radius is randomly chosen from 100 up to 300 pixels, while its update cycle slowly pulses the effective radius. Its velocity is zero, it has no collision response, and `GamePanel` renders the selected planet image behind explosions and active sprites. The stored color remains available for an oval fallback if a background sprite is absent.
 
 ## Health bar and color transitions
 
-`HealthBar` mirrors player health, but the visible HUD health bar is drawn directly by `GamePanel` rather than using that entity.
+`HealthBar` mirrors player health, but the visible HUD health bar is drawn directly by `GamePanel` rather than using that entity. `GamePanel` also draws the continuous-fire stamina bar and replaces its normal cyan background with dark gray plus a seconds countdown during forced cooldown.
 
 `ColorTransition` accepts at least two `Color` values and linearly interpolates between adjacent entries according to the integer and fractional parts of a supplied scale. Explosions use it for their class-specific underlays, and `GamePanel` uses it to cycle the paused title through yellow, cyan, red, and back to yellow.
 

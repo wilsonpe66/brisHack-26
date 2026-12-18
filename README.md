@@ -39,11 +39,13 @@ java -jar target/alien-force.jar
 | Thrust | `W` or `Up` |
 | Rotate | `A`/`D` or `Left`/`Right` |
 | Fire | `Space` or `Z` |
-| Super fire (ignores cooldown) | `X` |
+| Continuous fire | `X` |
 | Pause | `Enter` |
 | Mute | `M` |
 | Toggle fullscreen | `F11` |
 | Exit fullscreen | `Escape` |
+
+Continuous fire starts with ten seconds of stamina. It recharges one second for every idle second, enters a ten-second lockout when fully depleted, and returns fully charged after that cooldown. Normal fire remains available during the lockout.
 
 The first detected JInput-compatible gamepad is also supported. See [Input & Controls](docs/input.md) for the controller mappings.
 

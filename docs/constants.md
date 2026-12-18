@@ -32,6 +32,17 @@ There are 15 zero-based `GameLevel` entries, displayed to the player as levels 1
 
 As levels rise, the player's projectile pattern expands and generally fires faster, while enemies spawn more often and their movement/projectiles become faster. `Player` selects one of six ship and missile sprites based on level; `BossAlien` similarly selects one of five boss sprites.
 
+## Continuous-fire stamina
+
+Continuous fire is available from the beginning of level 0 and uses real-time nanosecond tracking in `Player` rather than the level table:
+
+| Player constant | Value | Meaning |
+|---|---:|---|
+| `MAX_CONTINUOUS_FIRE_NANOS` | 10 seconds | Maximum uninterrupted continuous-fire time |
+| `CONTINUOUS_FIRE_COOLDOWN_NANOS` | 10 seconds | Forced lockout after the reserve reaches zero |
+
+Outside the forced cooldown, unused continuous-fire time recharges at one second per idle second. Reaching zero starts the full cooldown; when it expires, the reserve returns to ten seconds. Pausing resets the timing baseline so paused wall-clock time neither drains nor recharges stamina.
+
 ## Score thresholds
 
 `WorldState.levelUpdate()` changes the internal level after scores of 300, 800, 1,500, 2,500, 6,000, 10,000, 15,000, 21,000, 26,000, 31,000, 40,000, 50,000, 60,000, and 70,000. Comparisons use `>`, so a transition occurs only after exceeding the threshold.
