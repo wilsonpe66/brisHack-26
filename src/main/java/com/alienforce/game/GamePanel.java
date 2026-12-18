@@ -106,6 +106,19 @@ public class GamePanel extends JPanel implements ActionListener {
         graphics.drawRect(startX, 20, 2 * MAX_HEALTH, 10);
     }
 
+    private static void drawStaminaBar(final Graphics graphics, final Player player) {
+        graphics.setColor(Color.CYAN);
+        final int X_RIGHT_MARGIN = 10;
+        final int MAX_HEALTH = 100;
+        final int startX = Constants.WIDTH - 2 * MAX_HEALTH - X_RIGHT_MARGIN;
+
+        graphics.fillRect(startX, 40, 2 * MAX_HEALTH, 10);
+        graphics.setColor(Color.GREEN);
+        graphics.fillRect(startX, 40, 2 * player.getStamina(), 10);
+        graphics.setColor(Color.YELLOW);
+        graphics.drawRect(startX, 40, 2 * MAX_HEALTH, 10);
+    }
+
     private static void showPauseAction(final Graphics graphics) {
         graphics.setFont(CustomFonts.TITLE);
         pauseTime += .02;
@@ -211,6 +224,7 @@ public class GamePanel extends JPanel implements ActionListener {
         final String levelAsLabel = "Level: %s".formatted(levelNumber);
         graphics.drawString(levelAsLabel, (Constants.WIDTH / 2) - levelAsLabel.length() * 5, 40);
         drawHealthBar(graphics, player);
+        drawStaminaBar(graphics, player);
     }
 
     private void drawObjects(final Graphics graphics) {

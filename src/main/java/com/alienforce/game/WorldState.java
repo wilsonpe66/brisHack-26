@@ -5,9 +5,9 @@ import com.alienforce.assets.SoundLoopKey;
 import com.alienforce.assets.SoundManager;
 import com.alienforce.entities.Alien;
 import com.alienforce.entities.Asteroid;
-import com.alienforce.entities.Planet;
 import com.alienforce.entities.Explosion;
 import com.alienforce.entities.GameObject;
+import com.alienforce.entities.Planet;
 import com.alienforce.entities.Player;
 import com.alienforce.entities.SelfDefendable;
 import com.alienforce.entities.Updatable;
@@ -24,8 +24,6 @@ import com.alienforce.utils.AlienConstants;
 import com.alienforce.utils.Constants;
 import com.alienforce.utils.GameLevel;
 import com.alienforce.utils.Settings;
-import lombok.Getter;
-
 import java.awt.Color;
 import java.util.HashSet;
 import java.util.List;
@@ -35,6 +33,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import lombok.Getter;
 
 public class WorldState {
 
@@ -46,6 +45,7 @@ public class WorldState {
     private final InputHandler inputHandler;
     @Getter
     private final LeaderboardStore leaderBoardStore;
+    private final long gameStartTime;
     public Set<Updatable> backgroundUpdatableObjects;
     public Set<GameObject> explosionObjects;
     public Set<GameObject> backgroundObjects;
@@ -54,7 +54,6 @@ public class WorldState {
     private boolean lastIsPressedState = false;
     @Getter
     private boolean isPaused = false;
-    private final long gameStartTime;
     private int level;
     private int lastLevel = 0;
     private boolean isMuteTogglePressedState = false;
@@ -83,16 +82,16 @@ public class WorldState {
         explosionObjects = new HashSet<>();
 
         Stream
-                .of(Color.CYAN, Color.RED, Color.GREEN)
-                .forEach(color -> {
-                    final Planet planet = new Planet(
-                            new Position(Math.random() * Constants.WIDTH, Math.random() * Constants.HEIGHT),
-                            Velocity.ZERO,
-                            color
-                    );
-                    backgroundObjects.add(planet);
-                    backgroundUpdatableObjects.add(planet);
-                });
+            .of(Color.CYAN, Color.RED, Color.GREEN)
+            .forEach(color -> {
+                final Planet planet = new Planet(
+                    new Position(Math.random() * Constants.WIDTH, Math.random() * Constants.HEIGHT),
+                    Velocity.ZERO,
+                    color
+                );
+                backgroundObjects.add(planet);
+                backgroundUpdatableObjects.add(planet);
+            });
     }
 
     public GameLevel gameLevel() {
@@ -122,18 +121,18 @@ public class WorldState {
         // Collect new bullets into a separate list first to avoid ConcurrentModificationException
         // (we can't add to 'objects' while iterating over it)
         objects
-                .stream()
-                .filter(Objects::nonNull)
-                .filter(GameObject::isAlive)
-                .filter(Alien.class::isInstance)
-                .map(SelfDefendable.class::cast)
-                .flatMap(SelfDefendable::shoot)
-                .filter(GameObject.class::isInstance)
-                .collect(Collectors.toSet())
-                .forEach(bullet -> {
-                    objects.add((GameObject) bullet);
-                    updatableObjects.add(bullet);
-                });
+            .stream()
+            .filter(Objects::nonNull)
+            .filter(GameObject::isAlive)
+            .filter(Alien.class::isInstance)
+            .map(SelfDefendable.class::cast)
+            .flatMap(SelfDefendable::shoot)
+            .filter(GameObject.class::isInstance)
+            .collect(Collectors.toSet())
+            .forEach(bullet -> {
+                objects.add((GameObject) bullet);
+                updatableObjects.add(bullet);
+            });
     }
     //pausedPressed
 
@@ -165,25 +164,25 @@ public class WorldState {
 
     private void handleCollisions() {
         final List<GameObject> livingObjects = objects
-                .stream()
-                .filter(GameObject::isAlive)
-                .toList();
+            .stream()
+            .filter(GameObject::isAlive)
+            .toList();
 
         IntStream
-                .range(0, livingObjects.size())
-                .forEach(outerIndex -> {
-                    IntStream
-                            .range(outerIndex + 1, livingObjects.size())
-                            .forEach(innerIndex -> {
-                                final GameObject a = livingObjects.get(outerIndex);
-                                final GameObject b = livingObjects.get(innerIndex);
-                                if (checkCollision(a, b)) {
-                                    a.collide(b);
-                                    b.collide(a);
-                                }
+            .range(0, livingObjects.size())
+            .forEach(outerIndex -> {
+                IntStream
+                    .range(outerIndex + 1, livingObjects.size())
+                    .forEach(innerIndex -> {
+                        final GameObject a = livingObjects.get(outerIndex);
+                        final GameObject b = livingObjects.get(innerIndex);
+                        if (checkCollision(a, b)) {
+                            a.collide(b);
+                            b.collide(a);
+                        }
 
-                            });
-                });
+                    });
+            });
     }
 
     private void removeDeadObjects() {
@@ -191,19 +190,19 @@ public class WorldState {
         // Only asteroids with killedByBullet=true contribute to score —
         // those that flew off-screen or were destroyed by other asteroids don't count.
         int shotAsteroids = (int) objects.stream()
-                .filter(GameObject::isDead)
-                .filter(obj -> obj instanceof Asteroid asteroid && asteroid.wasKilledByBullet())
-                .count();
+            .filter(GameObject::isDead)
+            .filter(obj -> obj instanceof Asteroid asteroid && asteroid.wasKilledByBullet())
+            .count();
         player.incrementScore(shotAsteroids);
 
         objects.stream()
-                .filter(GameObject::isDead)
-                .filter(Predicate.not(Bullet.class::isInstance))
-                .map(Explosion::new)
-                .forEach(explosion -> {
-                    explosionObjects.add(explosion);
-                    updatableObjects.add(explosion);
-                });
+            .filter(GameObject::isDead)
+            .filter(Predicate.not(Bullet.class::isInstance))
+            .map(Explosion::new)
+            .forEach(explosion -> {
+                explosionObjects.add(explosion);
+                updatableObjects.add(explosion);
+            });
 
         // removeIf modifies the list in-place, removing all dead objects
         objects.removeIf(GameObject::isDead);
@@ -300,6 +299,7 @@ public class WorldState {
     }
 
     private class Generate<EntityType extends GameObject> {
+
         private final Spawner<EntityType> spawner;
         long lastSpawnTime = 0;
 

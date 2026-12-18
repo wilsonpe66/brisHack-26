@@ -35,6 +35,9 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
             getImage(ImageKey.SPACE_SHIP_6).get()
     );
 
+    @Getter
+    private int stamina;
+
     private final WorldState worldState;
 
     @Getter
@@ -53,6 +56,7 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
         setRotationAngle(-PiConstants.PID2); // straight up in radians
         setRadius(25);
         setHealth(100);
+        stamina = 10;
         setScale(0.5); // make player sprite smaller
         score = 0;
     }
@@ -63,6 +67,10 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
 
     public void incrementScore(final int offset) {
         score += offset;
+    }
+
+    public void incrementStamina(final int offset) {
+        stamina = Math.clamp(offset + stamina, 0, 100);
     }
 
     @Override
@@ -119,6 +127,7 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
         lastShotTime = currentTime;
         return shootIgnoreCoolDown();
     }
+
 
     public Stream<Bullet> shootIgnoreCoolDown() {
         final double angle = getRotationAngle(); // radians
