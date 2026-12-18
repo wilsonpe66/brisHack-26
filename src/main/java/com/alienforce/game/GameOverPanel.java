@@ -3,20 +3,8 @@ package com.alienforce.game;
 import com.alienforce.leaderboard.LeaderBoard;
 import com.alienforce.utils.Constants;
 import com.alienforce.utils.CustomFonts;
-
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.ListSelectionModel;
-import javax.swing.plaf.basic.BasicArrowButton;
-import javax.swing.plaf.basic.BasicScrollBarUI;
-import javax.swing.table.DefaultTableCellRenderer;
-import javax.swing.table.DefaultTableModel;
-import java.awt.Component;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
@@ -24,6 +12,19 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.atomic.AtomicInteger;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollBar;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.ListSelectionModel;
+import javax.swing.plaf.basic.BasicArrowButton;
+import javax.swing.plaf.basic.BasicScrollBarUI;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
 
 public class GameOverPanel extends JPanel {
 
@@ -84,19 +85,23 @@ public class GameOverPanel extends JPanel {
         leaderboardTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         leaderboardTable.setFillsViewportHeight(true);
         leaderboardTable.setDefaultRenderer(Object.class, new LeaderboardCellRenderer());
-        leaderboardTable.getTableHeader().setFont(CustomFonts.PLAIN_22);
-        leaderboardTable.getTableHeader().setBackground(TABLE_HEADER_BACKGROUND);
-        leaderboardTable.getTableHeader().setForeground(TABLE_FOREGROUND);
-        leaderboardTable.getTableHeader().setReorderingAllowed(false);
-        leaderboardTable.getTableHeader().setDefaultRenderer(new LeaderboardHeaderRenderer());
+
+        final JTableHeader tableHeader = leaderboardTable.getTableHeader();
+        tableHeader.setFont(CustomFonts.PLAIN_22);
+        tableHeader.setBackground(TABLE_HEADER_BACKGROUND);
+        tableHeader.setForeground(TABLE_FOREGROUND);
+        tableHeader.setReorderingAllowed(false);
+        tableHeader.setDefaultRenderer(new LeaderboardHeaderRenderer());
 
         final JScrollPane tableScrollPane = new JScrollPane(leaderboardTable);
         tableScrollPane.setPreferredSize(new Dimension(700, 310));
         tableScrollPane.setBorder(BorderFactory.createLineBorder(TABLE_GRID));
         tableScrollPane.getViewport().setBackground(TABLE_BACKGROUND);
-        tableScrollPane.getVerticalScrollBar().setBackground(SCROLLBAR_TRACK);
-        tableScrollPane.getVerticalScrollBar().setUnitIncrement(28);
-        tableScrollPane.getVerticalScrollBar().setUI(new DarkScrollBarUI());
+
+        final JScrollBar verticalScrollBar = tableScrollPane.getVerticalScrollBar();
+        verticalScrollBar.setBackground(SCROLLBAR_TRACK);
+        verticalScrollBar.setUnitIncrement(28);
+        verticalScrollBar.setUI(new DarkScrollBarUI());
         gbc.gridy = 3;
         add(tableScrollPane, gbc);
 
@@ -107,8 +112,8 @@ public class GameOverPanel extends JPanel {
 
         final JButton fullScreenButton = new RoundedButton(Game.fullScreenButtonText(game.isFullScreen()), game::toggleFullScreen);
         game.addPropertyChangeListener(
-                Game.FULL_SCREEN_PROPERTY,
-                event -> fullScreenButton.setText(Game.fullScreenButtonText((boolean) event.getNewValue()))
+            Game.FULL_SCREEN_PROPERTY,
+            event -> fullScreenButton.setText(Game.fullScreenButtonText((boolean) event.getNewValue()))
         );
 
         buttonPanel.add(new RoundedButton("Retry", game::restartGameSameUser));
@@ -127,30 +132,30 @@ public class GameOverPanel extends JPanel {
         final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MM-dd");
         final AtomicInteger rank = new AtomicInteger(1);
         leaderBoard.getTopScorers(10)
-                .forEach(playerScore -> leaderboardModel.addRow(new Object[]{
-                        playerScore.name(),
-                        "%,d".formatted(playerScore.score()),
-                        playerScore.level(),
-                        playerScore.createTime().format(dateFormatter)
-                }));
+            .forEach(playerScore -> leaderboardModel.addRow(new Object[]{
+                playerScore.name(),
+                "%,d".formatted(playerScore.score()),
+                playerScore.level(),
+                playerScore.createTime().format(dateFormatter)
+            }));
     }
 
     private static final class LeaderboardCellRenderer extends DefaultTableCellRenderer {
 
         @Override
         public Component getTableCellRendererComponent(
-                final JTable table,
-                final Object value,
-                final boolean selected,
-                final boolean focused,
-                final int row,
-                final int column
+            final JTable table,
+            final Object value,
+            final boolean selected,
+            final boolean focused,
+            final int row,
+            final int column
         ) {
             super.getTableCellRendererComponent(table, value, selected, focused, row, column);
             setForeground(selected ? Color.WHITE : TABLE_FOREGROUND);
             setBackground(selected
-                    ? TABLE_SELECTION
-                    : row % 2 == 0 ? TABLE_BACKGROUND : TABLE_ALTERNATE_BACKGROUND);
+                ? TABLE_SELECTION
+                : row % 2 == 0 ? TABLE_BACKGROUND : TABLE_ALTERNATE_BACKGROUND);
             setHorizontalAlignment(column == 0 ? LEFT : CENTER);
             setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
             return this;
@@ -166,12 +171,12 @@ public class GameOverPanel extends JPanel {
 
         @Override
         public Component getTableCellRendererComponent(
-                final JTable table,
-                final Object value,
-                final boolean selected,
-                final boolean focused,
-                final int row,
-                final int column
+            final JTable table,
+            final Object value,
+            final boolean selected,
+            final boolean focused,
+            final int row,
+            final int column
         ) {
             super.getTableCellRendererComponent(table, value, selected, focused, row, column);
             setFont(CustomFonts.PLAIN_22);
@@ -205,11 +210,11 @@ public class GameOverPanel extends JPanel {
 
         private JButton createArrowButton(final int direction) {
             return new BasicArrowButton(
-                    direction,
-                    SCROLLBAR_TRACK,
-                    TABLE_GRID,
-                    TABLE_FOREGROUND,
-                    SCROLLBAR_TRACK
+                direction,
+                SCROLLBAR_TRACK,
+                TABLE_GRID,
+                TABLE_FOREGROUND,
+                SCROLLBAR_TRACK
             );
         }
     }
