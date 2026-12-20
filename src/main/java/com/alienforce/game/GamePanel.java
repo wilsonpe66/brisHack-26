@@ -11,6 +11,7 @@ import com.alienforce.entities.Planet;
 import com.alienforce.entities.Player;
 import com.alienforce.input.InputHandler;
 import com.alienforce.leaderboard.LeaderboardStore;
+import com.alienforce.motion.Position;
 import com.alienforce.utils.ColorTransition;
 import com.alienforce.utils.Constants;
 import com.alienforce.utils.CustomFonts;
@@ -43,7 +44,7 @@ public class GamePanel extends JPanel implements ActionListener {
 
     private static double pauseTime = 0;
     private final Lazy<Set<StarPosition>> stars = Lazy.of(() -> IntStream
-        .range(0, 300)
+        .range(0, random.nextInt(200, 500))
         .mapToObj(_ -> new StarPosition(
             random.nextInt(0, Constants.WIDTH), random.nextInt(0, Constants.HEIGHT)
         ))
@@ -82,8 +83,9 @@ public class GamePanel extends JPanel implements ActionListener {
     /// +270° corrects for sprites that face right by default to face up at angle 0
     ///      * 4. translate(cx, cy) — move the origin to the object's world position
     public static AffineTransform getAffineTransform(final GameObject object, int w, int h) {
-        final double cx = object.getPosition().x();
-        final double cy = object.getPosition().y();
+        final Position position = object.getPosition();
+        final double cx = position.x();
+        final double cy = position.y();
 
         final AffineTransform transform = new AffineTransform();
         transform.translate(cx, cy);

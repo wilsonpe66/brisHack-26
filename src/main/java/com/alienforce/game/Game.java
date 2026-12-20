@@ -7,23 +7,28 @@ import com.alienforce.assets.SoundManager;
 import com.alienforce.entities.Player;
 import com.alienforce.input.GamePadManager;
 import com.alienforce.leaderboard.LeaderboardStore;
+import com.alienforce.leaderboard.PlayerScore;
 import com.alienforce.utils.Settings;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Frame;
 import java.awt.GraphicsDevice;
+import java.awt.GridLayout;
 import java.awt.Image;
 import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Random;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
@@ -34,6 +39,7 @@ import javax.swing.ActionMap;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.DefaultListModel;
+import javax.swing.ImageIcon;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
@@ -46,13 +52,16 @@ import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.KeyStroke;
+import javax.swing.ListCellRenderer;
+import javax.swing.ListSelectionModel;
+import javax.swing.border.EmptyBorder;
 import lombok.Getter;
 import net.java.games.input.Event;
 
 public class Game extends JFrame {
 
     static final String FULL_SCREEN_PROPERTY = "fullScreen";
-    private static final Collector<String, DefaultListModel<String>, DefaultListModel<String>> stringDefaultListModelCollector = Collector.of(
+    private static final Collector<PlayerCardInfo, DefaultListModel<PlayerCardInfo>, DefaultListModel<PlayerCardInfo>> stringDefaultListModelCollector = Collector.of(
         DefaultListModel::new,
         (a, b) -> a.add(a.size(), b),
         (a, b) -> {
@@ -68,7 +77,7 @@ public class Game extends JFrame {
     private final JPanel mainContainer = new JPanel(cardLayout);
     private final GamePanel gamepanel;
     private final GameOverPanel gameOverPanel;
-    private final LeaderboardStore leaderboardStore;
+    private LeaderboardStore leaderboardStore;
     private final GamePadManager gamePadManager = new GamePadManager(this::gamePadEventHandler);
     private final AtomicBoolean useMenuInputs;
     private Rectangle windowedBounds;
@@ -167,6 +176,27 @@ public class Game extends JFrame {
         final JPanel blackPanel = new JPanel(new FlowLayout());
         blackPanel.setBackground(Color.BLACK);
         return blackPanel;
+    }
+
+    private static AA getPlayerSectionList(final List<PlayerCardInfo> playerCardInfoList) {
+        final DefaultListModel<PlayerCardInfo> model = new DefaultListModel<>() {{
+            playerCardInfoList.forEach(this::addElement);
+        }};
+
+        final JList<PlayerCardInfo> list = new JList<>(model);
+        list.addListSelectionListener((_) -> {
+            System.out.println(model.get(list.getSelectedIndex()));
+        });
+        list.setCellRenderer(new TaskPanelRenderer());
+        list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        list.setBackground(new Color(16, 16, 16));
+
+        final JScrollPane jScrollPane = new JScrollPane(list);
+        final JScrollBar nameScrollBar = jScrollPane.getVerticalScrollBar();
+        nameScrollBar.setBackground(Themes.SCROLLBAR_TRACK);
+        nameScrollBar.setUnitIncrement(28);
+        nameScrollBar.setUI(new DarkScrollBarUI());
+        return new AA(jScrollPane, list);
     }
 
     private void gamePadEventHandler(final Event event) {
@@ -335,7 +365,20 @@ public class Game extends JFrame {
     }
 
     private boolean ensurePlayerName() {
-        final List<String> choices = new ArrayList<>(leaderboardStore.playerNames());
+        final Random random = new Random();
+        final List<ImageKey> imageKeys = List.of(
+            ImageKey.SPACE_SHIP_1, ImageKey.SPACE_SHIP_2, ImageKey.SPACE_SHIP_3, ImageKey.SPACE_SHIP_4, ImageKey.SPACE_SHIP_5,
+            ImageKey.SPACE_SHIP_6
+        );
+        final List<PlayerCardInfo> choices = leaderboardStore.playerNames()
+            .stream()
+            .sorted(String::compareToIgnoreCase)
+            .map(name -> new PlayerCardInfo(
+                name,
+                imageKeys.get(random.nextInt(0, imageKeys.size() - 1)),
+                leaderboardStore.leaderBoard().getPersonalBest().get(playerName)
+            ))
+            .toList();
 
         if (choices.isEmpty()) {
             return requestNewName(this, platformUserName())
@@ -345,7 +388,7 @@ public class Game extends JFrame {
 
         while (true) {
             final JDialog modalDialog = new JDialog(this, "Select Player", true);
-            modalDialog.setMinimumSize(new Dimension(700, 440));
+            modalDialog.setMinimumSize(new Dimension(700, 480));
             modalDialog.setLocationRelativeTo(this);
 
             final JPanel prompt = (JPanel) modalDialog.add(getBlackPanel());
@@ -361,37 +404,28 @@ public class Game extends JFrame {
             label.setFont(ARIA_BOLD);
             label.setForeground(Color.YELLOW);
 
-            final JList<String> nameField = new JList<>(
-                choices
-                    .stream()
-                    .sorted(String::compareToIgnoreCase)
-                    .collect(stringDefaultListModelCollector)
-            );
+            final var ss = getPlayerSectionList(choices);
 
-            final JScrollPane nameScrollPane = new JScrollPane(nameField);
-            nameScrollPane.setBorder(BorderFactory.createLineBorder(Themes.TABLE_GRID));
-            nameScrollPane.getViewport().setBackground(Themes.TABLE_BACKGROUND);
+            final var nameField = ss.list();
 
-            final JScrollBar nameScrollBar = nameScrollPane.getVerticalScrollBar();
-            nameScrollBar.setBackground(Themes.SCROLLBAR_TRACK);
-            nameScrollBar.setUnitIncrement(28);
-            nameScrollBar.setUI(new DarkScrollBarUI());
+            final JScrollPane nameScrollPane = ss.pane();
             subPanel.setLayout(new BorderLayout());
-            subPanel.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 20));
+            subPanel.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
             subPanel.add(nameScrollPane, BorderLayout.CENTER);
 
             nameField.setFont(ARIA_BOLD);
-            nameField.setBackground(Color.GRAY);
+            nameField.setBackground(Color.DARK_GRAY);
             nameField.setForeground(Color.YELLOW);
-            nameField.scrollRectToVisible(new Rectangle(0, 0, 600, 6));
-            nameField.setPreferredSize(new Dimension(680, 300));
             nameField.setSelectedValue(playerName, true);
 
             final var optNewName = new AtomicReference<Optional<String>>(Optional.empty());
 
             final JPanel buttonPanel = (JPanel) prompt.add(getBlackPanel());
+            buttonPanel.setMinimumSize(new Dimension(10, 80));
             buttonPanel.add(new RoundedButton("Play", () -> {
-                final Optional<String> selectedValue = Optional.ofNullable(nameField.getSelectedValue());
+                final Optional<String> selectedValue = Optional.ofNullable(nameField.getSelectedValue())
+                    .map(PlayerCardInfo::playerName);
+
                 if (selectedValue.isPresent()) {
                     optNewName.set(selectedValue);
                     modalDialog.dispose();
@@ -481,5 +515,71 @@ public class Game extends JFrame {
         }
         playerName = leaderboardStore.playerName();
         return true;
+    }
+
+    record AA(JScrollPane pane, JList<PlayerCardInfo> list) {
+
+    }
+
+    record AAA(String name, int level) {
+
+    }
+
+    // 1. Data Model Object (Use a record or POJO, not a JPanel)
+    public record PlayerCardInfo(String playerName, ImageKey imageKey, PlayerScore playerScore) {
+
+    }
+
+    // 2. Custom Renderer extending JPanel
+    public static class TaskPanelRenderer extends JPanel implements ListCellRenderer<PlayerCardInfo> {
+
+        private final Map<ImageKey, ImageIcon> imageMap = new HashMap<>();
+        private final JLabel titleLabel = new JLabel();
+        private final JLabel badge = new JLabel();
+
+        public TaskPanelRenderer() {
+            setLayout(new BorderLayout(10, 4));
+            setBorder(new EmptyBorder(8, 12, 8, 12));
+            setOpaque(true); // Required for background selection colors to paint
+
+            badge.setSize(new Dimension(250, 250));
+            titleLabel.setFont(titleLabel.getFont().deriveFont(Font.BOLD, 20f));
+            setForeground(Color.YELLOW);
+
+            JPanel textPanel = new JPanel(new GridLayout(2, 1));
+            textPanel.setOpaque(false); // Inherit parent renderer background
+            textPanel.add(titleLabel);
+
+            add(badge, BorderLayout.WEST);
+            add(textPanel, BorderLayout.CENTER);
+        }
+
+        @Override
+        public Component getListCellRendererComponent(final JList<? extends PlayerCardInfo> list, final PlayerCardInfo value, final int index,
+            final boolean isSelected,
+            final boolean cellHasFocus) {
+            badge.setSize(100, 100);
+            // Populate data
+            imageMap.computeIfAbsent(
+                value.imageKey(), imageKey -> AssetManager.getIcon(imageKey)
+                    .orElse(null)
+            );
+            badge.setIcon(imageMap.get(value.imageKey()));
+            titleLabel.setText(value.playerName() + (value.playerScore() != null ? ": " + value.playerScore().score(): ""));
+
+            // Handle selection styling manually
+            if (isSelected) {
+                setBackground(list.getSelectionBackground());
+                titleLabel.setForeground(list.getSelectionForeground());
+            } else {
+                setBackground(list.getBackground());
+                titleLabel.setForeground(list.getForeground());
+            }
+
+            final boolean isLast = (index == list.getModel().getSize() - 1);
+            final int boarderWidth = isLast ? 0 : 1;
+            setBorder(BorderFactory.createMatteBorder(0, 0, boarderWidth, 0, Color.YELLOW));
+            return this;
+        }
     }
 }

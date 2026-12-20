@@ -11,7 +11,6 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.time.format.DateTimeFormatter;
-import java.util.concurrent.atomic.AtomicInteger;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -119,8 +118,7 @@ public class GameOverPanel extends JPanel implements Themes {
 
         leaderboardModel.setRowCount(0);
         final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MM-dd");
-        final AtomicInteger rank = new AtomicInteger(1);
-        leaderBoard.getTopScorers(10)
+        leaderBoard.getScores()
             .forEach(playerScore -> leaderboardModel.addRow(new Object[]{
                 playerScore.name(),
                 "%,d".formatted(playerScore.score()),
