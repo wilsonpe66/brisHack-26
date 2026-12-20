@@ -21,7 +21,9 @@ Menu, game-over, and player-dialog actions use `RoundedButton`. It paints an ant
 
 If no player names exist, PLAY opens the modal **Add player name** form directly, prefilled with the platform user name when it is no longer than 50 characters. The form accepts a trimmed, case-insensitively unique name of 1–50 characters through Confirm, or can be closed with Cancel.
 
-When names already exist, PLAY opens a modal **Select Player** form. It shows the saved names in case-insensitive alphabetical order and preselects the current player when possible. Play requires a selected name, Add New Player opens the name form, and Cancel returns without starting gameplay.
+When names already exist, PLAY opens a modal **Select Player** form. Saved names appear in case-insensitive alphabetical order as dark profile cards. Each card uses a stable ship avatar derived from the player's name and, when available, shows that player's personal-best score, the level reached on that run, and the date the record was set. A player without a completed game instead shows **No completed games yet**.
+
+The cards use alternating dark backgrounds, a blue selected state, 20-pixel left and right margins, and the shared `DarkScrollBarUI`. The current player is preselected when possible. Play requires a selected profile, Add New Player opens the name form, and Cancel returns without starting gameplay.
 
 ## Gameplay
 

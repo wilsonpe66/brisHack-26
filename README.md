@@ -53,6 +53,8 @@ Destroyed asteroids, aliens, and boss aliens leave moving, expanding, color-chan
 
 Player profiles are stored locally. After a game, **Retry** immediately starts again with the same player, while **Switch User** opens the player-selection dialog.
 
+Player selection uses dark, scrollable profile cards with a stable ship avatar and the player's personal-best score, reached level, and record date.
+
 ## Documentation
 
 See the [documentation index](docs/README.md) for architecture, gameplay, UI, audio, and tuning details.

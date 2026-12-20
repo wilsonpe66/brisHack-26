@@ -24,16 +24,15 @@ import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Random;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
-import java.util.stream.Collector;
-import java.util.stream.IntStream;
 import javax.swing.AbstractAction;
 import javax.swing.ActionMap;
 import javax.swing.BorderFactory;
@@ -61,14 +60,7 @@ import net.java.games.input.Event;
 public class Game extends JFrame {
 
     static final String FULL_SCREEN_PROPERTY = "fullScreen";
-    private static final Collector<PlayerCardInfo, DefaultListModel<PlayerCardInfo>, DefaultListModel<PlayerCardInfo>> stringDefaultListModelCollector = Collector.of(
-        DefaultListModel::new,
-        (a, b) -> a.add(a.size(), b),
-        (a, b) -> {
-            IntStream.range(0, a.size()).forEach(i -> a.add(i, b.get(i)));
-            return a;
-        }
-    );
+    private static final DateTimeFormatter PLAYER_CARD_DATE = DateTimeFormatter.ofPattern("MMM d, yyyy");
     private static final Font ARIAL_FONT = new Font("Arial", Font.PLAIN, 20);
     private static final Font ARIA_BOLD = ARIAL_FONT.deriveFont(Font.BOLD);
     // CardLayout stacks panels on top of each other — only one is visible at a time.
@@ -178,25 +170,28 @@ public class Game extends JFrame {
         return blackPanel;
     }
 
-    private static AA getPlayerSectionList(final List<PlayerCardInfo> playerCardInfoList) {
+    private static PlayerSelectionList getPlayerSectionList(final List<PlayerCardInfo> playerCardInfoList) {
         final DefaultListModel<PlayerCardInfo> model = new DefaultListModel<>() {{
             playerCardInfoList.forEach(this::addElement);
         }};
 
         final JList<PlayerCardInfo> list = new JList<>(model);
-        list.addListSelectionListener((_) -> {
-            System.out.println(model.get(list.getSelectedIndex()));
-        });
-        list.setCellRenderer(new TaskPanelRenderer());
+        list.setCellRenderer(new PlayerCardRenderer());
         list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        list.setBackground(new Color(16, 16, 16));
+        list.setBackground(Themes.TABLE_BACKGROUND);
+        list.setSelectionBackground(Themes.TABLE_SELECTION);
+        list.setSelectionForeground(Color.WHITE);
+        list.setFixedCellHeight(100);
+        list.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
 
         final JScrollPane jScrollPane = new JScrollPane(list);
+        jScrollPane.setBorder(BorderFactory.createLineBorder(Themes.TABLE_GRID));
+        jScrollPane.getViewport().setBackground(Themes.TABLE_BACKGROUND);
         final JScrollBar nameScrollBar = jScrollPane.getVerticalScrollBar();
         nameScrollBar.setBackground(Themes.SCROLLBAR_TRACK);
-        nameScrollBar.setUnitIncrement(28);
+        nameScrollBar.setUnitIncrement(100);
         nameScrollBar.setUI(new DarkScrollBarUI());
-        return new AA(jScrollPane, list);
+        return new PlayerSelectionList(jScrollPane, list);
     }
 
     private void gamePadEventHandler(final Event event) {
@@ -365,18 +360,18 @@ public class Game extends JFrame {
     }
 
     private boolean ensurePlayerName() {
-        final Random random = new Random();
         final List<ImageKey> imageKeys = List.of(
             ImageKey.SPACE_SHIP_1, ImageKey.SPACE_SHIP_2, ImageKey.SPACE_SHIP_3, ImageKey.SPACE_SHIP_4, ImageKey.SPACE_SHIP_5,
             ImageKey.SPACE_SHIP_6
         );
+        final Map<String, PlayerScore> personalBests = leaderboardStore.leaderBoard().getPersonalBest();
         final List<PlayerCardInfo> choices = leaderboardStore.playerNames()
             .stream()
             .sorted(String::compareToIgnoreCase)
             .map(name -> new PlayerCardInfo(
                 name,
-                imageKeys.get(random.nextInt(0, imageKeys.size() - 1)),
-                leaderboardStore.leaderBoard().getPersonalBest().get(playerName)
+                imageKeys.get(Math.floorMod(name.toLowerCase(Locale.ROOT).hashCode(), imageKeys.size())),
+                personalBests.get(name)
             ))
             .toList();
 
@@ -404,19 +399,20 @@ public class Game extends JFrame {
             label.setFont(ARIA_BOLD);
             label.setForeground(Color.YELLOW);
 
-            final var ss = getPlayerSectionList(choices);
-
-            final var nameField = ss.list();
-
-            final JScrollPane nameScrollPane = ss.pane();
+            final PlayerSelectionList playerSelection = getPlayerSectionList(choices);
+            final JList<PlayerCardInfo> nameField = playerSelection.list();
+            final JScrollPane nameScrollPane = playerSelection.pane();
             subPanel.setLayout(new BorderLayout());
-            subPanel.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
+            subPanel.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 20));
             subPanel.add(nameScrollPane, BorderLayout.CENTER);
 
             nameField.setFont(ARIA_BOLD);
             nameField.setBackground(Color.DARK_GRAY);
             nameField.setForeground(Color.YELLOW);
-            nameField.setSelectedValue(playerName, true);
+            choices.stream()
+                .filter(choice -> choice.playerName().equalsIgnoreCase(playerName))
+                .findFirst()
+                .ifPresent(choice -> nameField.setSelectedValue(choice, true));
 
             final var optNewName = new AtomicReference<Optional<String>>(Optional.empty());
 
@@ -517,68 +513,93 @@ public class Game extends JFrame {
         return true;
     }
 
-    record AA(JScrollPane pane, JList<PlayerCardInfo> list) {
+    private record PlayerSelectionList(JScrollPane pane, JList<PlayerCardInfo> list) {
 
     }
 
-    record AAA(String name, int level) {
-
-    }
-
-    // 1. Data Model Object (Use a record or POJO, not a JPanel)
     public record PlayerCardInfo(String playerName, ImageKey imageKey, PlayerScore playerScore) {
 
+        String bestScoreLabel() {
+            return playerScore == null ? "Best score  —" : "Best score  %,d".formatted(playerScore.score());
+        }
+
+        String bestLevelLabel() {
+            return playerScore == null ? "Best level  —" : "Best level  %d".formatted(playerScore.level());
+        }
+
+        String bestDateLabel() {
+            return playerScore == null
+                ? "No completed games yet"
+                : "Best set  %s".formatted(playerScore.createTime().format(PLAYER_CARD_DATE));
+        }
     }
 
-    // 2. Custom Renderer extending JPanel
-    public static class TaskPanelRenderer extends JPanel implements ListCellRenderer<PlayerCardInfo> {
+    public static class PlayerCardRenderer extends JPanel implements ListCellRenderer<PlayerCardInfo> {
 
         private final Map<ImageKey, ImageIcon> imageMap = new HashMap<>();
-        private final JLabel titleLabel = new JLabel();
-        private final JLabel badge = new JLabel();
+        private final JLabel playerNameLabel = new JLabel();
+        private final JLabel bestScoreLabel = new JLabel();
+        private final JLabel bestLevelLabel = new JLabel();
+        private final JLabel bestDateLabel = new JLabel();
+        private final JLabel avatarLabel = new JLabel();
 
-        public TaskPanelRenderer() {
-            setLayout(new BorderLayout(10, 4));
-            setBorder(new EmptyBorder(8, 12, 8, 12));
-            setOpaque(true); // Required for background selection colors to paint
+        public PlayerCardRenderer() {
+            setLayout(new BorderLayout(16, 0));
+            setOpaque(true);
 
-            badge.setSize(new Dimension(250, 250));
-            titleLabel.setFont(titleLabel.getFont().deriveFont(Font.BOLD, 20f));
-            setForeground(Color.YELLOW);
+            avatarLabel.setPreferredSize(new Dimension(72, 72));
+            avatarLabel.setHorizontalAlignment(JLabel.CENTER);
+            playerNameLabel.setFont(ARIA_BOLD.deriveFont(22f));
+            bestScoreLabel.setFont(ARIAL_FONT.deriveFont(Font.BOLD, 16f));
+            bestLevelLabel.setFont(ARIAL_FONT.deriveFont(Font.BOLD, 16f));
+            bestDateLabel.setFont(ARIAL_FONT.deriveFont(14f));
 
-            JPanel textPanel = new JPanel(new GridLayout(2, 1));
-            textPanel.setOpaque(false); // Inherit parent renderer background
-            textPanel.add(titleLabel);
+            final JPanel detailsPanel = new JPanel(new BorderLayout(0, 5));
+            detailsPanel.setOpaque(false);
+            detailsPanel.add(playerNameLabel, BorderLayout.NORTH);
 
-            add(badge, BorderLayout.WEST);
-            add(textPanel, BorderLayout.CENTER);
+            final JPanel statsPanel = new JPanel(new GridLayout(1, 3, 18, 0));
+            statsPanel.setOpaque(false);
+            statsPanel.add(bestScoreLabel);
+            statsPanel.add(bestLevelLabel);
+            statsPanel.add(bestDateLabel);
+            detailsPanel.add(statsPanel, BorderLayout.CENTER);
+
+            add(avatarLabel, BorderLayout.WEST);
+            add(detailsPanel, BorderLayout.CENTER);
         }
 
         @Override
         public Component getListCellRendererComponent(final JList<? extends PlayerCardInfo> list, final PlayerCardInfo value, final int index,
             final boolean isSelected,
             final boolean cellHasFocus) {
-            badge.setSize(100, 100);
-            // Populate data
             imageMap.computeIfAbsent(
-                value.imageKey(), imageKey -> AssetManager.getIcon(imageKey)
+                value.imageKey(), imageKey -> AssetManager.getIcon(imageKey, 72, 72)
                     .orElse(null)
             );
-            badge.setIcon(imageMap.get(value.imageKey()));
-            titleLabel.setText(value.playerName() + (value.playerScore() != null ? ": " + value.playerScore().score(): ""));
+            avatarLabel.setIcon(imageMap.get(value.imageKey()));
+            playerNameLabel.setText(value.playerName());
+            bestScoreLabel.setText(value.bestScoreLabel());
+            bestLevelLabel.setText(value.bestLevelLabel());
+            bestDateLabel.setText(value.bestDateLabel());
 
-            // Handle selection styling manually
-            if (isSelected) {
-                setBackground(list.getSelectionBackground());
-                titleLabel.setForeground(list.getSelectionForeground());
-            } else {
-                setBackground(list.getBackground());
-                titleLabel.setForeground(list.getForeground());
-            }
+            final Color background = isSelected
+                ? Themes.TABLE_SELECTION
+                : index % 2 == 0 ? Themes.TABLE_BACKGROUND : Themes.TABLE_ALTERNATE_BACKGROUND;
+            final Color primaryText = isSelected ? Color.WHITE : Themes.TABLE_FOREGROUND;
+            final Color secondaryText = isSelected ? new Color(220, 235, 244) : new Color(165, 177, 196);
+            setBackground(background);
+            playerNameLabel.setForeground(primaryText);
+            bestScoreLabel.setForeground(primaryText);
+            bestLevelLabel.setForeground(primaryText);
+            bestDateLabel.setForeground(secondaryText);
 
             final boolean isLast = (index == list.getModel().getSize() - 1);
-            final int boarderWidth = isLast ? 0 : 1;
-            setBorder(BorderFactory.createMatteBorder(0, 0, boarderWidth, 0, Color.YELLOW));
+            final int dividerWidth = isLast ? 0 : 1;
+            setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, dividerWidth, 0, Themes.TABLE_GRID),
+                new EmptyBorder(12, 14, 12, 14)
+            ));
             return this;
         }
     }
