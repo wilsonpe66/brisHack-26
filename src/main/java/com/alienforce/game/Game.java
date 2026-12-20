@@ -370,7 +370,7 @@ public class Game extends JFrame {
             .sorted(String::compareToIgnoreCase)
             .map(name -> new PlayerCardInfo(
                 name,
-                imageKeys.get(Math.floorMod(name.toLowerCase(Locale.ROOT).hashCode(), imageKeys.size())),
+                imageKeys.get(Player.getShipNumber(personalBests.get(name).level())),
                 personalBests.get(name)
             ))
             .toList();
@@ -406,10 +406,11 @@ public class Game extends JFrame {
             subPanel.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 20));
             subPanel.add(nameScrollPane, BorderLayout.CENTER);
 
-            nameField.setFont(ARIA_BOLD);
-            nameField.setBackground(Color.DARK_GRAY);
-            nameField.setForeground(Color.YELLOW);
-            choices.stream()
+//            nameField.setFont(ARIA_BOLD);
+//            nameField.setBackground(Color.DARK_GRAY);
+//            nameField.setForeground(Color.YELLOW);
+            choices
+                .stream()
                 .filter(choice -> choice.playerName().equalsIgnoreCase(playerName))
                 .findFirst()
                 .ifPresent(choice -> nameField.setSelectedValue(choice, true));
@@ -550,8 +551,10 @@ public class Game extends JFrame {
             avatarLabel.setPreferredSize(new Dimension(72, 72));
             avatarLabel.setHorizontalAlignment(JLabel.CENTER);
             playerNameLabel.setFont(ARIA_BOLD.deriveFont(22f));
-            bestScoreLabel.setFont(ARIAL_FONT.deriveFont(Font.BOLD, 16f));
-            bestLevelLabel.setFont(ARIAL_FONT.deriveFont(Font.BOLD, 16f));
+
+            final Font baseFont = ARIAL_FONT.deriveFont(Font.BOLD, 16f);
+            bestScoreLabel.setFont(baseFont);
+            bestLevelLabel.setFont(baseFont);
             bestDateLabel.setFont(ARIAL_FONT.deriveFont(14f));
 
             final JPanel detailsPanel = new JPanel(new BorderLayout(0, 5));

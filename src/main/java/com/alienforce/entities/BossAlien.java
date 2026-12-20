@@ -1,7 +1,6 @@
 package com.alienforce.entities;
 
-import static com.alienforce.assets.AssetManager.getImage;
-
+import com.alienforce.assets.AssetManager;
 import com.alienforce.assets.ImageKey;
 import com.alienforce.assets.SoundEffectKey;
 import com.alienforce.assets.SoundManager;
@@ -12,17 +11,19 @@ import com.alienforce.utils.GameLevel;
 import com.alienforce.utils.ShootConstants;
 import java.awt.Image;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 public class BossAlien extends Alien {
 
-    private final static List<Image> sprites = List.of(
-        getImage(ImageKey.ALIEN_BOSS_1).get(),
-        getImage(ImageKey.ALIEN_BOSS_2).get(),
-        getImage(ImageKey.ALIEN_BOSS_3).get(),
-        getImage(ImageKey.ALIEN_BOSS_4).get(),
-        getImage(ImageKey.ALIEN_BOSS_5).get()
-    );
+    private final static List<Image> sprites = Stream.of(
+            ImageKey.ALIEN_BOSS_1, ImageKey.ALIEN_BOSS_2, ImageKey.ALIEN_BOSS_3,
+            ImageKey.ALIEN_BOSS_4, ImageKey.ALIEN_BOSS_5
+        )
+        .map(AssetManager::getImage)
+        .filter(Optional::isPresent)
+        .map(Optional::get)
+        .toList();
 
     /**
      * Spawn from side of screen with given position and initial velocity.
@@ -30,9 +31,9 @@ public class BossAlien extends Alien {
     public BossAlien(final GameLevel gameLevel, final Position position, final Velocity velocity, final Player player) {
         super(gameLevel, position, velocity, player);
         final double ss = .65 + .8 * Math.random();
-        setRadius(60* ss);
+        setRadius(60 * ss);
         setHealth(200);
-        setScale(.2* ss);
+        setScale(.2 * ss);
     }
 
     @Override

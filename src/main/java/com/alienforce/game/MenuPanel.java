@@ -1,25 +1,25 @@
 package com.alienforce.game;
 
+import static com.alienforce.assets.AssetManager.getImage;
+
 import com.alienforce.assets.AssetManager;
 import com.alienforce.assets.ImageKey;
 import com.alienforce.assets.SoundLoopKey;
 import com.alienforce.assets.SoundManager;
 import com.alienforce.utils.Constants;
 import com.alienforce.utils.CustomFonts;
-
-import javax.swing.JButton;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Image;
 import java.awt.Insets;
-
-import static com.alienforce.assets.AssetManager.getImage;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
 
 public class MenuPanel extends JPanel {
 
@@ -38,7 +38,22 @@ public class MenuPanel extends JPanel {
         // Insets(top, left, bottom, right) — adds spacing around each component
         gbc.insets = new Insets(10, 0, 10, 0);
 
-        final JLabel titleLabel = new JLabel("Alien Force");
+        final JLabel titleLabel = new JLabel("Alien Force") {
+            @Override
+            public void paint(final Graphics graphics) {
+                final int x0 = getX() - 200;
+                final int y0 = getY() - 100;
+
+                Color color = graphics.getColor();
+                            //graphics.setColor(color.darker());
+                graphics.setColor(color.darker().darker().darker());
+                graphics.setFont(getFont().deriveFont(getFont().getSize()+2f));
+                graphics.drawString(getText(), x0-7, y0-1);
+                graphics.setColor(color);
+                graphics.setFont(getFont());
+                graphics.drawString(getText(), x0, y0);
+            }
+        };
         titleLabel.setFont(CustomFonts.TITLE);
         titleLabel.setForeground(Color.YELLOW);
         gbc.gridy = 0; // row 0 of the grid
@@ -50,16 +65,16 @@ public class MenuPanel extends JPanel {
         buttonPanel.setOpaque(false);
 
         final JButton fullScreenButton = new RoundedButton(
-                Game.fullScreenButtonText(game.isFullScreen()), game::toggleFullScreen
+            Game.fullScreenButtonText(game.isFullScreen()), game::toggleFullScreen
         );
         game.addPropertyChangeListener(
-                Game.FULL_SCREEN_PROPERTY,
-                event -> fullScreenButton.setText(Game.fullScreenButtonText((boolean) event.getNewValue()))
+            Game.FULL_SCREEN_PROPERTY,
+            event -> fullScreenButton.setText(Game.fullScreenButtonText((boolean) event.getNewValue()))
         );
 
         buttonPanel.add(new RoundedButton("PLAY GAME", game::showGameSwitchUser));
         buttonPanel.add(fullScreenButton);
-        buttonPanel.add(new RoundedButton("GIVE UP",  game::quit));
+        buttonPanel.add(new RoundedButton("GIVE UP", game::quit));
 
         gbc.gridy = 2; // row 2 of the grid
         add(buttonPanel, gbc);

@@ -1,5 +1,6 @@
 package com.alienforce.entities;
 
+import com.alienforce.assets.AssetManager;
 import com.alienforce.assets.ImageKey;
 import com.alienforce.entities.amo.Bullet;
 import com.alienforce.motion.Position;
@@ -7,7 +8,10 @@ import com.alienforce.motion.Velocity;
 import com.alienforce.utils.Constants;
 
 import java.awt.Image;
+import java.util.List;
+import java.util.Optional;
 import java.util.Random;
+import java.util.stream.Stream;
 import lombok.Getter;
 
 import static com.alienforce.assets.AssetManager.getImage;
@@ -17,12 +21,15 @@ public class Asteroid extends GameObject {
     private static final double PI2 = Math.PI * 2;
 
     private static final Random random = new Random();
-    private static final Image[] sprites = {
-            getImage(ImageKey.ASTEROID_1).get(),
-            getImage(ImageKey.ASTEROID_2).get(),
-            getImage(ImageKey.ASTEROID_3).get(),
-            getImage(ImageKey.ASTEROID_4).get()
-    };
+    private static final List<Image> sprites = Stream.of(
+            ImageKey.ASTEROID_1, ImageKey.ASTEROID_2, ImageKey.ASTEROID_3,
+            ImageKey.ASTEROID_4
+        )
+        .map(AssetManager::getImage)
+        .filter(Optional::isPresent)
+        .map(Optional::get)
+        .toList();
+
     private final Image sprite;
     /**
      * True only when this asteroid was destroyed by a bullet (used for scoring).
@@ -34,8 +41,8 @@ public class Asteroid extends GameObject {
 
     // CONSTRUCTOR:
     public Asteroid(final Position position, final Velocity velocity) {
-        spriteIndex = random.nextInt(sprites.length);
-        sprite = sprites[spriteIndex];
+        spriteIndex = random.nextInt(sprites.size());
+        sprite = sprites.get(spriteIndex);
         setPosition(position);
         setVelocity(velocity);
         setRotationAngle(Math.random() * PI2);

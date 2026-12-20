@@ -14,41 +14,36 @@ import com.alienforce.motion.Velocity;
 import com.alienforce.utils.Constants;
 import com.alienforce.utils.GameLevel;
 import com.alienforce.utils.PiConstants;
-import lombok.Getter;
-import lombok.Setter;
-
 import java.awt.Image;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-
-import static com.alienforce.assets.AssetManager.getImage;
+import lombok.Getter;
+import lombok.Setter;
 
 public class Player extends GameObject implements Wrappable, SelfDefendable {
 
-    private final static List<Image> sprites = List.of(
-            getImage(ImageKey.SPACE_SHIP_1).get(),
-            getImage(ImageKey.SPACE_SHIP_2).get(),
-            getImage(ImageKey.SPACE_SHIP_3).get(),
-            getImage(ImageKey.SPACE_SHIP_4).get(),
-            getImage(ImageKey.SPACE_SHIP_5).get(),
-            getImage(ImageKey.SPACE_SHIP_6).get()
-    );
+    private final static List<Image> sprites = Stream.of(
+        ImageKey.SPACE_SHIP_1, ImageKey.SPACE_SHIP_2, ImageKey.SPACE_SHIP_3,
+        ImageKey.SPACE_SHIP_4, ImageKey.SPACE_SHIP_5, ImageKey.SPACE_SHIP_6
+    )
+        .map(AssetManager::getImage)
+        .filter(Optional::isPresent        )
+        .map(Optional::get)
+        .toList();
 
     private static final long MAX_CONTINUOUS_FIRE_NANOS = TimeUnit.SECONDS.toNanos(10);
     private static final long CONTINUOUS_FIRE_COOLDOWN_NANOS = TimeUnit.SECONDS.toNanos(10);
-
+    private final WorldState worldState;
+    @Getter
+    private final InputHandler inputHandler;
+    long lastShotTime = 0;
     private long continuousFireRemainingNanos = MAX_CONTINUOUS_FIRE_NANOS;
     private long continuousFireCooldownEndsAtNanos = 0;
     private long lastContinuousFireUpdateNanos = System.nanoTime();
     private boolean continuousFireWasActive = false;
-
-    private final WorldState worldState;
-
-    @Getter
-    private final InputHandler inputHandler;
-    long lastShotTime = 0;
     @Getter
     @Setter
     private int score;
@@ -92,8 +87,8 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
     }
 
     /**
-     * Updates the continuous-fire stamina and reports whether continuous fire may shoot this frame.
-     * Stamina drains and recharges in real time at the same one-second-per-second rate.
+     * Updates the continuous-fire stamina and reports whether continuous fire may shoot this frame. Stamina drains and recharges in real time at the same
+     * one-second-per-second rate.
      */
     public boolean updateContinuousFire(final boolean requested) {
         final long now = System.nanoTime();
@@ -117,8 +112,8 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
             }
         } else {
             continuousFireRemainingNanos = Math.min(
-                    MAX_CONTINUOUS_FIRE_NANOS,
-                    continuousFireRemainingNanos + elapsed
+                MAX_CONTINUOUS_FIRE_NANOS,
+                continuousFireRemainingNanos + elapsed
             );
         }
 
@@ -126,7 +121,9 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
         return requested;
     }
 
-    /** Prevents paused wall-clock time from draining or recharging continuous-fire stamina. */
+    /**
+     * Prevents paused wall-clock time from draining or recharging continuous-fire stamina.
+     */
     public void suspendContinuousFireTimer() {
         lastContinuousFireUpdateNanos = System.nanoTime();
         continuousFireWasActive = false;
@@ -193,8 +190,8 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
         final GameLevel gameLevel = worldState.gameLevel();
 
         AssetManager.getClip(SoundEffectKey.SHOOT)
-                .filter(Predicate.not(SuperClip::isRunning))
-                .ifPresent(_ -> SoundManager.play(SoundEffectKey.SHOOT));
+            .filter(Predicate.not(SuperClip::isRunning))
+            .ifPresent(_ -> SoundManager.play(SoundEffectKey.SHOOT));
 
         final int speed = gameLevel.playerShootConstants().bulletSpeed();
         return switch (gameLevel.levelNumber()) {
@@ -209,7 +206,11 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
 
     @Override
     public Image getSprite() {
-        return sprites.get(Math.clamp((int) (worldState.gameLevel().levelNumber() / 2.8), 0, 5));
+        return sprites.get(getShipNumber(worldState.gameLevel().levelNumber()));
+    }
+
+    public static int getShipNumber(final int levelNumber) {
+        return Math.clamp((int) (levelNumber / 2.8), 0, 5);
     }
 
     @Override

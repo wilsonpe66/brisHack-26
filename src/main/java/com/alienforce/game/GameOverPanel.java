@@ -27,10 +27,8 @@ public class GameOverPanel extends JPanel implements Themes {
 
     private final JLabel scoreLabel;
     private final DefaultTableModel leaderboardModel;
-    private final Game game;
 
     public GameOverPanel(final Game game) {
-        this.game = game;
         setPreferredSize(new Dimension(Constants.WIDTH, Constants.HEIGHT));
         setBackground(new Color(30, 30, 40));
         // GridBagLayout centres components and allows flexible grid positioning

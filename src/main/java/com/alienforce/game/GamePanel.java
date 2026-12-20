@@ -35,8 +35,6 @@ import javax.swing.JPanel;
 import javax.swing.Timer;
 
 public class GamePanel extends JPanel implements ActionListener {
-
-    private static final Image SPACE_BACKGROUND = getImage(ImageKey.SPACE_BACKGROUND).get();
     private static final ColorTransition colorTransition = new ColorTransition(List.of(
         Color.YELLOW, Color.CYAN, Color.RED, Color.YELLOW
     ));
@@ -115,7 +113,7 @@ public class GamePanel extends JPanel implements ActionListener {
         final int startX = Constants.WIDTH - 2 * MAX_HEALTH - X_RIGHT_MARGIN;
 
         graphics.fillRect(startX, 40, 2 * MAX_HEALTH, 10);
-        graphics.setColor(Color.GREEN);
+        graphics.setColor(Color.GREEN.darker());
         graphics.fillRect(startX, 40, 2 * player.getStamina(), 10);
         graphics.setColor(Color.YELLOW);
         graphics.drawRect(startX, 40, 2 * MAX_HEALTH, 10);
@@ -225,6 +223,7 @@ public class GamePanel extends JPanel implements ActionListener {
     private void drawHud(final Graphics graphics) {
         graphics.setColor(Color.WHITE);
         graphics.setFont(CustomFonts.PLAIN_24);
+
         final Player player = worldState.getPlayer();
         final int levelNumber = worldState.gameLevel().levelNumber() + 1;
         graphics.drawString("Score: %,d".formatted(player.getScore()), 20, 40);
@@ -232,6 +231,7 @@ public class GamePanel extends JPanel implements ActionListener {
         graphics.setFont(CustomFonts.HUD_TITLE);
         graphics.drawString(game.getPlayerName(), 20, 78);
         graphics.setColor(Color.YELLOW);
+
         final String levelAsLabel = "Level: %s".formatted(levelNumber);
         graphics.drawString(levelAsLabel, (Constants.WIDTH / 2) - levelAsLabel.length() * 5, 40);
         drawHealthBar(graphics, player);
