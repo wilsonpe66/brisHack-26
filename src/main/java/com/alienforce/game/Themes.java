@@ -3,6 +3,7 @@ package com.alienforce.game;
 import java.awt.Color;
 
 interface Themes {
+
     Color TABLE_BACKGROUND = new Color(18, 22, 31);
     Color TABLE_ALTERNATE_BACKGROUND = new Color(24, 30, 42);
     Color TABLE_HEADER_BACKGROUND = new Color(37, 45, 61);

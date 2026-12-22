@@ -27,7 +27,6 @@ import java.awt.event.WindowEvent;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -69,9 +68,9 @@ public class Game extends JFrame {
     private final JPanel mainContainer = new JPanel(cardLayout);
     private final GamePanel gamepanel;
     private final GameOverPanel gameOverPanel;
-    private LeaderboardStore leaderboardStore;
     private final GamePadManager gamePadManager = new GamePadManager(this::gamePadEventHandler);
     private final AtomicBoolean useMenuInputs;
+    private final LeaderboardStore leaderboardStore;
     private Rectangle windowedBounds;
     private GraphicsDevice fullScreenDevice;
     /**

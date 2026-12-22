@@ -36,9 +36,7 @@ public enum ImageKey implements AssetKey {
     BULLET_3("missile/3.png"),
     BULLET_4("missile/4.png"),
     BULLET_5("missile/5.png"),
-    BULLET_6("missile/6.png"),
-    SPACE_BACKGROUND("spacebackground.png"),
-    ;
+    BULLET_6("missile/6.png");
 
     final String resourceId;
 

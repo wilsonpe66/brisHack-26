@@ -1,0 +1,35 @@
+package com.alienforce.game;
+
+import com.alienforce.utils.Constants;
+import java.awt.Color;
+import java.awt.Graphics;
+import java.util.Collection;
+import java.util.Random;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+public class BackGround {
+
+    private final Random random = new Random();
+    private final Lazy<Set<StarPosition>> stars = Lazy.of(() -> IntStream
+        .range(0, random.nextInt(250, 600))
+        .mapToObj(_ -> new StarPosition(
+            random.nextInt(0, (int) (Constants.WIDTH * 1.3)), random.nextInt(0, Constants.HEIGHT)
+        ))
+        .collect(Collectors.toUnmodifiableSet()));
+
+    public void drawBackground(final Graphics graphics) {
+        graphics.setColor(Color.WHITE);
+
+        stars
+            .get()
+            .stream()
+            .flatMap(Collection::stream)
+            .forEach(star -> graphics.drawRect(star.x(), star.y(), 2, 2));
+    }
+
+    private record StarPosition(int x, int y) {
+
+    }
+}

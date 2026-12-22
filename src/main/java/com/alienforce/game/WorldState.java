@@ -111,11 +111,11 @@ public class WorldState {
         }
 
         (continuousFireAvailable ? player.shootIgnoreCoolDown() : shootPressed ? player.shoot() : Stream.<Bullet>empty())
-                .filter(GameObject.class::isInstance)
-                .forEach(bullet -> {
-                    objects.add((GameObject) bullet);
-                    updatableObjects.add(bullet);
-                });
+            .filter(GameObject.class::isInstance)
+            .forEach(bullet -> {
+                objects.add((GameObject) bullet);
+                updatableObjects.add(bullet);
+            });
     }
 
     private void handleAlienShooting() {

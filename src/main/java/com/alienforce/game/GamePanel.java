@@ -21,13 +21,9 @@ import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.geom.AffineTransform;
-import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
-import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 
@@ -39,12 +35,7 @@ public class GamePanel extends JPanel implements ActionListener {
     private static final Random random = new Random();
 
     private static double pauseTime = 0;
-    private final Lazy<Set<StarPosition>> stars = Lazy.of(() -> IntStream
-        .range(0, random.nextInt(200, 500))
-        .mapToObj(_ -> new StarPosition(
-            random.nextInt(0, Constants.WIDTH), random.nextInt(0, Constants.HEIGHT)
-        ))
-        .collect(Collectors.toUnmodifiableSet()));
+    private final Lazy<BackGround> backGround = Lazy.of(BackGround::new);
     private final Timer gameTimer;
     private final InputHandler inputHandler;
     private final Game game;
@@ -209,12 +200,9 @@ public class GamePanel extends JPanel implements ActionListener {
     }
 
     private void drawBackground(final Graphics graphics) {
+        backGround.get()
+            .ifPresent(backGround -> backGround.drawBackground(graphics));
         graphics.setColor(Color.WHITE);
-        stars
-            .get()
-            .stream()
-            .flatMap(Collection::stream)
-            .forEach(star -> graphics.drawRect(star.x(), star.y(), 2, 2));
     }
 
     private void drawHud(final Graphics graphics) {
@@ -265,8 +253,5 @@ public class GamePanel extends JPanel implements ActionListener {
         }
     }
 
-    record StarPosition(int x, int y) {
-
-    }
 
 }
