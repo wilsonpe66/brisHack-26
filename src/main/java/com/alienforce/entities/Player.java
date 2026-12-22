@@ -26,16 +26,16 @@ import lombok.Setter;
 public class Player extends GameObject implements Wrappable, SelfDefendable {
 
     private final static List<Image> sprites = Stream.of(
-        ImageKey.SPACE_SHIP_1, ImageKey.SPACE_SHIP_2, ImageKey.SPACE_SHIP_3,
-        ImageKey.SPACE_SHIP_4, ImageKey.SPACE_SHIP_5, ImageKey.SPACE_SHIP_6
-    )
+            ImageKey.SPACE_SHIP_1, ImageKey.SPACE_SHIP_2, ImageKey.SPACE_SHIP_3,
+            ImageKey.SPACE_SHIP_4, ImageKey.SPACE_SHIP_5, ImageKey.SPACE_SHIP_6
+        )
         .map(AssetManager::getImage)
-        .filter(Optional::isPresent        )
+        .filter(Optional::isPresent)
         .map(Optional::get)
         .toList();
 
     private static final long MAX_CONTINUOUS_FIRE_NANOS = TimeUnit.SECONDS.toNanos(10);
-    private static final long CONTINUOUS_FIRE_COOLDOWN_NANOS = TimeUnit.SECONDS.toNanos(10);
+    private static final long CONTINUOUS_FIRE_COOLDOWN_NANOS = TimeUnit.SECONDS.toNanos(3);
     private final WorldState worldState;
     @Getter
     private final InputHandler inputHandler;
@@ -59,6 +59,10 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
         setHealth(100);
         setScale(0.5); // make player sprite smaller
         score = 0;
+    }
+
+    public static int getShipNumber(final int levelNumber) {
+        return Math.clamp((int) (levelNumber / 2.8), 0, 5);
     }
 
     public String name() {
@@ -184,7 +188,6 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
         return shootIgnoreCoolDown();
     }
 
-
     public Stream<Bullet> shootIgnoreCoolDown() {
         final double angle = getRotationAngle(); // radians
         final GameLevel gameLevel = worldState.gameLevel();
@@ -207,10 +210,6 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
     @Override
     public Image getSprite() {
         return sprites.get(getShipNumber(worldState.gameLevel().levelNumber()));
-    }
-
-    public static int getShipNumber(final int levelNumber) {
-        return Math.clamp((int) (levelNumber / 2.8), 0, 5);
     }
 
     @Override

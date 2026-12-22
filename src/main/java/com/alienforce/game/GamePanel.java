@@ -1,8 +1,5 @@
 package com.alienforce.game;
 
-import static com.alienforce.assets.AssetManager.getImage;
-
-import com.alienforce.assets.ImageKey;
 import com.alienforce.assets.SoundLoopKey;
 import com.alienforce.assets.SoundManager;
 import com.alienforce.entities.Explosion;
@@ -17,9 +14,9 @@ import com.alienforce.utils.Constants;
 import com.alienforce.utils.CustomFonts;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.Image;
 import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -35,6 +32,7 @@ import javax.swing.JPanel;
 import javax.swing.Timer;
 
 public class GamePanel extends JPanel implements ActionListener {
+
     private static final ColorTransition colorTransition = new ColorTransition(List.of(
         Color.YELLOW, Color.CYAN, Color.RED, Color.YELLOW
     ));
@@ -119,11 +117,10 @@ public class GamePanel extends JPanel implements ActionListener {
         graphics.drawRect(startX, 40, 2 * MAX_HEALTH, 10);
 
         if (player.isContinuousFireCoolingDown()) {
-            graphics.setFont(CustomFonts.PLAIN_24);
+            graphics.setFont(CustomFonts.PLAIN_10.deriveFont(Font.ITALIC));
             graphics.drawString(
-                    "Continuous fire cooldown: %ds".formatted(player.getContinuousFireCooldownSeconds()),
-                    startX - 145,
-                    78
+                "Continuous fire cooldown: %ds".formatted(player.getContinuousFireCooldownSeconds()),
+                startX, 60
             );
         }
     }
