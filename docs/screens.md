@@ -21,9 +21,9 @@ Menu, game-over, and player-dialog actions use `RoundedButton`. It paints an ant
 
 If no player names exist, PLAY opens the modal **Add player name** form directly, prefilled with the platform user name when it is no longer than 50 characters. The form accepts a trimmed, case-insensitively unique name of 1–50 characters through Confirm, or can be closed with Cancel.
 
-When names already exist, PLAY opens a modal **Select Player** form. Saved names appear in case-insensitive alphabetical order as dark profile cards. Each card uses a stable ship avatar derived from the player's name and, when available, shows that player's personal-best score, the level reached on that run, and the date the record was set. A player without a completed game instead shows **No completed games yet**.
+When names already exist, PLAY opens a modal **Select Player** form. Saved names appear in case-insensitive alphabetical order as dark profile cards. Each card uses a stable ship avatar and shows the player's total number of started games. When available, it also shows that player's personal-best score, the level reached on that run, and the date the record was set. A player without a completed game instead shows **No completed games yet**.
 
-The cards use alternating dark backgrounds, a blue selected state, 20-pixel left and right margins, and the shared `DarkScrollBarUI`. The current player is preselected when possible. Play requires a selected profile, Add New Player opens the name form, and Cancel returns without starting gameplay.
+The cards use alternating dark backgrounds, a blue selected state, 20-pixel left and right margins, and the shared `DarkScrollBarUI`. The current player is preselected when possible. A difficulty control offers **Easy**, **Normal**, and **Hard**; the last choice is restored the next time the dialog opens. Play requires a selected profile, Add New Player opens the name form, and Cancel returns without starting gameplay.
 
 ## Gameplay
 
@@ -35,7 +35,9 @@ The cards use alternating dark backgrounds, a blue selected state, 20-pixel left
 4. every live sprite using position, rotation, and scale transforms
 5. the HUD and, when applicable, an animated PAUSED overlay
 
-The HUD shows the score and player name on the left, level in the center, and health plus continuous-fire stamina bars on the right. Continuous fire has a ten-second reserve. During its forced ten-second cooldown, the stamina background turns dark gray and a seconds countdown appears below the bars; normal fire remains available.
+The HUD shows the score, player name, and active difficulty on the left, level in the center, and health plus continuous-fire stamina bars on the right. Continuous fire has a ten-second reserve. During its forced ten-second cooldown, the stamina background turns dark gray and a seconds countdown appears below the bars; normal fire remains available.
+
+Easy increases asteroid, alien, and boss-alien spawn delays to 135% of their configured values. Normal uses the configured values, and Hard reduces the delays to 75%. Other level tuning and player controls remain unchanged.
 
 The PAUSED title cycles from yellow to cyan to red and back to yellow using the shared `ColorTransition` interpolation utility.
 

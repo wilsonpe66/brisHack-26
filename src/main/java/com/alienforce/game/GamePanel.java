@@ -54,7 +54,7 @@ public class GamePanel extends JPanel implements ActionListener {
         setFocusable(true);
         addKeyListener(inputHandler);
 
-        worldState = new WorldState(inputHandler, leaderBoardStore);
+        worldState = new WorldState(inputHandler, leaderBoardStore, leaderBoardStore.difficulty());
 
         // Swing Timer fires actionPerformed() every FRAME_DELAY ms (~16 ms = 60 FPS).
         // This is the game loop driver — each tick updates state and repaints.
@@ -149,10 +149,10 @@ public class GamePanel extends JPanel implements ActionListener {
     /**
      * Reset world state for a new game.
      */
-    public void reset() {
+    public void reset(final Difficulty difficulty) {
         inputHandler.clearAllKeys(); // keys held during game over never got keyReleased (panel lost focus)
         SoundManager.stop(SoundLoopKey.THRUSTER);
-        worldState = new WorldState(inputHandler, leaderBoardStore);
+        worldState = new WorldState(inputHandler, leaderBoardStore, difficulty);
     }
 
     // called every frame
@@ -197,6 +197,8 @@ public class GamePanel extends JPanel implements ActionListener {
         graphics.setColor(Color.BLUE);
         graphics.setFont(CustomFonts.HUD_TITLE);
         graphics.drawString(game.getPlayerName(), 20, 78);
+        graphics.setFont(CustomFonts.PLAIN_10.deriveFont(Font.BOLD, 14f));
+        graphics.drawString("Difficulty: " + worldState.getDifficulty(), 20, 102);
         graphics.setColor(Color.YELLOW);
 
         final String levelAsLabel = "Level: %s".formatted(levelNumber);

@@ -39,7 +39,7 @@ Main
 ## Runtime flow
 
 1. `Game` loads `LeaderboardStore`, creates the three panels, starts menu music, and begins polling a gamepad for menu actions.
-2. PLAY creates a player when none exist. Otherwise, it combines saved player names with their personal-best records to build dark `PlayerCardInfo` entries, assigns each name a deterministic ship avatar, and opens the player-selection dialog. A valid existing or newly created name switches to `GamePanel`, changes music, and starts its Swing `Timer`.
+2. PLAY creates a player when none exist. Otherwise, it combines saved player names, play counts, and personal-best records to build dark `PlayerCardInfo` entries and opens the player-selection dialog. The dialog also selects the difficulty. A valid existing or newly created name increments that player's play count, switches to `GamePanel`, changes music, and starts its Swing `Timer`.
 3. Each timer event updates `WorldState`, checks for player death, and repaints the panel.
 4. On death, `Game` records the reached level and score, refreshes the top-ten table, switches back to menu music, and shows `GameOverPanel`.
 5. RETRY replaces the gameplay world and starts with the current player. SWITCH USER replaces the world and returns through the player-selection flow.
@@ -76,6 +76,6 @@ All eight planet files preserve transparent pixels outside their circular atmosp
 ~/.alien-force/.alien-force-leaderboard.json
 ```
 
-Each score record contains the player name, reached level, score, and creation time. Records are ranked by score descending and then timestamp descending. Names are trimmed, case-insensitively unique, and limited to 1–50 characters. Read/write failures are intentionally non-fatal so persistence cannot prevent the game from starting or displaying game over.
+Each score record contains the player name, reached level, score, and creation time. Records are ranked by score descending and then timestamp descending. The same file stores a per-player count of started games and the last selected difficulty. Older files without these fields load with zero plays and Normal difficulty. Names are trimmed, case-insensitively unique, and limited to 1–50 characters. Read/write failures are intentionally non-fatal so persistence cannot prevent the game from starting or displaying game over.
 
 `LeaderBoard` also derives a `personalBest` entry for every player with a recorded score. The player-selection dialog reads this map to display each profile's best score, reached level, and record date. Ship avatars are selected deterministically from the player's name and are not persisted.

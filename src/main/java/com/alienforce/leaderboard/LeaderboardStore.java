@@ -1,5 +1,6 @@
 package com.alienforce.leaderboard;
 
+import com.alienforce.game.Difficulty;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -9,7 +10,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /// Persists the player name and the ten most recent game scores as JSON.
@@ -25,18 +28,24 @@ public final class LeaderboardStore {
     private final Path file;
     private final List<String> playerNames;
     private final LeaderBoard leaderBoard;
+    private final Map<String, Integer> playCounts;
     private String playerName;
+    private Difficulty difficulty;
 
     private LeaderboardStore(
         final Path file,
         final String playerName,
         final List<String> playerNames,
-        final LeaderBoard leaderBoard
+        final LeaderBoard leaderBoard,
+        final Map<String, Integer> playCounts,
+        final Difficulty difficulty
     ) {
         this.file = file;
         this.playerName = playerName;
         this.playerNames = playerNames;
         this.leaderBoard = leaderBoard;
+        this.playCounts = playCounts;
+        this.difficulty = Objects.requireNonNullElse(difficulty, Difficulty.NORMAL);
     }
 
     public static LeaderboardStore load() {
@@ -46,7 +55,9 @@ public final class LeaderboardStore {
             ".alien-force-leaderboard.json"
         );
         if (!Files.exists(file)) {
-            return new LeaderboardStore(file, null, new ArrayList<>(), LeaderBoard.builder().build());
+            return new LeaderboardStore(
+                file, null, new ArrayList<>(), LeaderBoard.builder().build(), new LinkedHashMap<>(), Difficulty.NORMAL
+            );
         }
 
         try {
@@ -58,7 +69,14 @@ public final class LeaderboardStore {
                 playerNames.add(trimmedPlayerName);
             }
             final String selectedName = findName(playerNames, playerName);
-            return new LeaderboardStore(file, selectedName, playerNames, stored.leaderBoard());
+            return new LeaderboardStore(
+                file,
+                selectedName,
+                playerNames,
+                stored.leaderBoard(),
+                normalizePlayCounts(playerNames, stored.playCounts()),
+                stored.difficulty()
+            );
         } catch (IOException | RuntimeException exception) {
             throw new RuntimeException(exception);
         }
@@ -81,6 +99,21 @@ public final class LeaderboardStore {
                 .filter(name -> !containsName(normalized, name))
                 .forEach(normalized::add);
         }
+        return normalized;
+    }
+
+    private static Map<String, Integer> normalizePlayCounts(final List<String> names, final Map<String, Integer> storedCounts) {
+        final Map<String, Integer> normalized = new LinkedHashMap<>();
+        names.forEach(name -> {
+            final int count = storedCounts == null ? 0 : storedCounts.entrySet()
+                .stream()
+                .filter(entry -> entry.getKey().equalsIgnoreCase(name))
+                .map(Map.Entry::getValue)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(0);
+            normalized.put(name, Math.max(0, count));
+        });
         return normalized;
     }
 
@@ -115,11 +148,38 @@ public final class LeaderboardStore {
         return List.copyOf(playerNames);
     }
 
+    public int playCount(final String name) {
+        return playCounts.entrySet().stream()
+            .filter(entry -> entry.getKey().equalsIgnoreCase(name))
+            .map(Map.Entry::getValue)
+            .findFirst()
+            .orElse(0);
+    }
+
+    public Difficulty difficulty() {
+        return difficulty;
+    }
+
+    public void setDifficulty(final Difficulty difficulty) {
+        this.difficulty = Objects.requireNonNullElse(difficulty, Difficulty.NORMAL);
+        save();
+    }
+
+    public void recordPlay(final String name) {
+        final String storedName = findName(playerNames, name);
+        if (storedName == null) {
+            return;
+        }
+        playCounts.merge(storedName, 1, Integer::sum);
+        save();
+    }
+
     public boolean addPlayerName(final String name) {
         if (!isValidName(name) || containsName(playerNames, name)) {
             return false;
         }
         playerNames.add(name.trim());
+        playCounts.put(name.trim(), 0);
         save();
         return true;
     }
@@ -151,7 +211,9 @@ public final class LeaderboardStore {
             return;
         }
 
-        final StoredLeaderboard stored = new StoredLeaderboard(playerName, playerNames, leaderBoard);
+        final StoredLeaderboard stored = new StoredLeaderboard(
+            playerName, playerNames, leaderBoard, playCounts, difficulty
+        );
         try {
             Files.createDirectories(file.getParent());
             OBJECT_MAPPER.writeValue(file.toFile(), stored);
@@ -162,7 +224,13 @@ public final class LeaderboardStore {
     }
 
     @JsonInclude(JsonInclude.Include.ALWAYS)
-    private record StoredLeaderboard(String playerName, List<String> playerNames, LeaderBoard leaderBoard) {
+    private record StoredLeaderboard(
+        String playerName,
+        List<String> playerNames,
+        LeaderBoard leaderBoard,
+        Map<String, Integer> playCounts,
+        Difficulty difficulty
+    ) {
 
     }
 }

@@ -46,6 +46,8 @@ public class WorldState {
     @Getter
     private final LeaderboardStore leaderBoardStore;
     private final long gameStartTime;
+    @Getter
+    private final Difficulty difficulty;
     public Set<Updatable> backgroundUpdatableObjects;
     public Set<GameObject> explosionObjects;
     public Set<GameObject> backgroundObjects;
@@ -58,8 +60,13 @@ public class WorldState {
     private int lastLevel = 0;
     private boolean isMuteTogglePressedState = false;
 
-    public WorldState(InputHandler inputHandler, final LeaderboardStore leaderboardStore) {
+    public WorldState(
+        final InputHandler inputHandler,
+        final LeaderboardStore leaderboardStore,
+        final Difficulty difficulty
+    ) {
         this.inputHandler = inputHandler;
+        this.difficulty = Objects.requireNonNullElse(difficulty, Difficulty.NORMAL);
         player = new Player(this, new Position(Constants.MIDDLE_X, Constants.MIDDLE_Y), inputHandler);
         objects = new HashSet<>();
         objects.add(player);
@@ -140,13 +147,19 @@ public class WorldState {
     private void handleSpawning() {
         final GameLevel gameLevel = Constants.GAME_LEVELS.get(level);
 
-        asteroidGenerator.generate(Constants.SPAWN_DELAY);
+        asteroidGenerator.generate(difficulty.scaleSpawnDelay(Constants.SPAWN_DELAY));
 
         final AlienConstants alienConstants = gameLevel.alien();
-        alienGenerator.generate(alienConstants.spawnInitialDelay(), alienConstants.spawnDelay());
+        alienGenerator.generate(
+            difficulty.scaleSpawnDelay(alienConstants.spawnInitialDelay()),
+            difficulty.scaleSpawnDelay(alienConstants.spawnDelay())
+        );
 
         final AlienConstants bossAlienConstants = gameLevel.bossAlien();
-        bossAlienGenerator.generate(bossAlienConstants.spawnInitialDelay(), bossAlienConstants.spawnDelay());
+        bossAlienGenerator.generate(
+            difficulty.scaleSpawnDelay(bossAlienConstants.spawnInitialDelay()),
+            difficulty.scaleSpawnDelay(bossAlienConstants.spawnDelay())
+        );
     }
 
     private void updateAll() {

@@ -22,6 +22,8 @@ shooting → alien shooting → spawning → entity updates → collisions → r
 
 ## Spawning
 
+Before play starts, the selected difficulty scales all configured asteroid, alien, and boss-alien spawn delays. Easy uses a 1.35 multiplier, Normal uses 1.0, and Hard uses 0.75. Other level tuning remains unchanged.
+
 `AsteroidSpawner`, `AlienSpawner`, and `BossAlienSpawner` choose a random screen edge and create an entity 50 pixels beyond it. Initial velocity points at the player's position at spawn time. Aliens continuously recompute their velocity toward the player and wrap across the screen; asteroids keep their initial trajectory and eventually despawn.
 
 `WorldState.Generate` uses wall-clock milliseconds for initial and recurring spawn delays. Each generator has an independent `lastSpawnTime`.

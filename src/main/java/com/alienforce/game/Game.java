@@ -42,6 +42,7 @@ import javax.swing.DefaultListModel;
 import javax.swing.ImageIcon;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
+import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -308,6 +309,7 @@ public class Game extends JFrame {
             return;
         }
         useMenuInputs.set(false);
+        leaderboardStore.recordPlay(playerName);
         cardLayout.show(mainContainer, "GAME");
         SoundManager.stop(SoundLoopKey.MENU_MUSIC);
         SoundManager.play(SoundLoopKey.BACK_GROUND);
@@ -337,12 +339,11 @@ public class Game extends JFrame {
     }
 
     public void restartGameSameUser() {
-        gamepanel.reset();
+        gamepanel.reset(leaderboardStore.difficulty());
         showGameSameUser();
     }
 
     public void restartGame() {
-        gamepanel.reset();
         showGameSwitchUser();
     }
 
@@ -368,11 +369,15 @@ public class Game extends JFrame {
         final List<PlayerCardInfo> choices = leaderboardStore.playerNames()
             .stream()
             .sorted(String::compareToIgnoreCase)
-            .map(name -> new PlayerCardInfo(
-                name,
-                imageKeys.get(Player.getShipNumber(personalBests.get(name).level())),
-                personalBests.get(name)
-            ))
+            .map(name -> {
+                final PlayerScore personalBest = personalBests.get(name);
+                final int shipNumber = personalBest == null
+                    ? Math.floorMod(name.toLowerCase().hashCode(), imageKeys.size())
+                    : Player.getShipNumber(personalBest.level());
+                return new PlayerCardInfo(
+                    name, imageKeys.get(shipNumber), personalBest, leaderboardStore.playCount(name)
+                );
+            })
             .toList();
 
         if (choices.isEmpty()) {
@@ -383,7 +388,7 @@ public class Game extends JFrame {
 
         while (true) {
             final JDialog modalDialog = new JDialog(this, "Select Player", true);
-            modalDialog.setMinimumSize(new Dimension(700, 480));
+            modalDialog.setMinimumSize(new Dimension(820, 500));
             modalDialog.setLocationRelativeTo(this);
 
             final JPanel prompt = (JPanel) modalDialog.add(getBlackPanel());
@@ -406,9 +411,18 @@ public class Game extends JFrame {
             subPanel.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 20));
             subPanel.add(nameScrollPane, BorderLayout.CENTER);
 
-//            nameField.setFont(ARIA_BOLD);
-//            nameField.setBackground(Color.DARK_GRAY);
-//            nameField.setForeground(Color.YELLOW);
+            final JPanel difficultyPanel = (JPanel) prompt.add(getBlackPanel());
+            final JLabel difficultyLabel = (JLabel) difficultyPanel.add(new JLabel("Difficulty"));
+            difficultyLabel.setFont(ARIA_BOLD);
+            difficultyLabel.setForeground(Color.YELLOW);
+            final JComboBox<Difficulty> difficultyField = new JComboBox<>(Difficulty.values());
+            difficultyField.setSelectedItem(leaderboardStore.difficulty());
+            difficultyField.setFont(ARIAL_FONT.deriveFont(Font.BOLD, 16f));
+            difficultyField.setBackground(Themes.TABLE_BACKGROUND);
+            difficultyField.setForeground(Color.WHITE);
+            difficultyField.setFocusable(false);
+            difficultyPanel.add(difficultyField);
+
             choices
                 .stream()
                 .filter(choice -> choice.playerName().equalsIgnoreCase(playerName))
@@ -424,6 +438,7 @@ public class Game extends JFrame {
                     .map(PlayerCardInfo::playerName);
 
                 if (selectedValue.isPresent()) {
+                    leaderboardStore.setDifficulty((Difficulty) difficultyField.getSelectedItem());
                     optNewName.set(selectedValue);
                     modalDialog.dispose();
                     return;
@@ -454,7 +469,11 @@ public class Game extends JFrame {
                 return false;
             }
 
-            return selectPlayerName(selection.get());
+            final boolean selected = selectPlayerName(selection.get());
+            if (selected) {
+                gamepanel.reset(leaderboardStore.difficulty());
+            }
+            return selected;
         }
     }
 
@@ -518,7 +537,7 @@ public class Game extends JFrame {
 
     }
 
-    public record PlayerCardInfo(String playerName, ImageKey imageKey, PlayerScore playerScore) {
+    public record PlayerCardInfo(String playerName, ImageKey imageKey, PlayerScore playerScore, int playCount) {
 
         String bestScoreLabel() {
             return playerScore == null ? "Best score  —" : "Best score  %,d".formatted(playerScore.score());
@@ -533,6 +552,10 @@ public class Game extends JFrame {
                 ? "No completed games yet"
                 : "Best set  %s".formatted(playerScore.createTime().format(PLAYER_CARD_DATE));
         }
+
+        String playCountLabel() {
+            return "Plays  %,d".formatted(playCount);
+        }
     }
 
     public static class PlayerCardRenderer extends JPanel implements ListCellRenderer<PlayerCardInfo> {
@@ -542,6 +565,7 @@ public class Game extends JFrame {
         private final JLabel bestScoreLabel = new JLabel();
         private final JLabel bestLevelLabel = new JLabel();
         private final JLabel bestDateLabel = new JLabel();
+        private final JLabel playCountLabel = new JLabel();
         private final JLabel avatarLabel = new JLabel();
 
         public PlayerCardRenderer() {
@@ -556,15 +580,17 @@ public class Game extends JFrame {
             bestScoreLabel.setFont(baseFont);
             bestLevelLabel.setFont(baseFont);
             bestDateLabel.setFont(ARIAL_FONT.deriveFont(14f));
+            playCountLabel.setFont(baseFont);
 
             final JPanel detailsPanel = new JPanel(new BorderLayout(0, 5));
             detailsPanel.setOpaque(false);
             detailsPanel.add(playerNameLabel, BorderLayout.NORTH);
 
-            final JPanel statsPanel = new JPanel(new GridLayout(1, 3, 18, 0));
+            final JPanel statsPanel = new JPanel(new GridLayout(1, 4, 18, 0));
             statsPanel.setOpaque(false);
             statsPanel.add(bestScoreLabel);
             statsPanel.add(bestLevelLabel);
+            statsPanel.add(playCountLabel);
             statsPanel.add(bestDateLabel);
             detailsPanel.add(statsPanel, BorderLayout.CENTER);
 
@@ -585,6 +611,7 @@ public class Game extends JFrame {
             bestScoreLabel.setText(value.bestScoreLabel());
             bestLevelLabel.setText(value.bestLevelLabel());
             bestDateLabel.setText(value.bestDateLabel());
+            playCountLabel.setText(value.playCountLabel());
 
             final Color background = isSelected
                 ? Themes.TABLE_SELECTION
@@ -595,6 +622,7 @@ public class Game extends JFrame {
             playerNameLabel.setForeground(primaryText);
             bestScoreLabel.setForeground(primaryText);
             bestLevelLabel.setForeground(primaryText);
+            playCountLabel.setForeground(primaryText);
             bestDateLabel.setForeground(secondaryText);
 
             final boolean isLast = (index == list.getModel().getSize() - 1);
