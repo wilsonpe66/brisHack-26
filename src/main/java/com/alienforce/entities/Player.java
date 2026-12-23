@@ -7,6 +7,7 @@ import com.alienforce.assets.SoundLoopKey;
 import com.alienforce.assets.SoundManager;
 import com.alienforce.assets.SuperClip;
 import com.alienforce.entities.amo.Bullet;
+import com.alienforce.game.Difficulty;
 import com.alienforce.game.WorldState;
 import com.alienforce.input.InputHandler;
 import com.alienforce.motion.Position;
@@ -98,6 +99,10 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
         final long now = System.nanoTime();
         final long elapsed = Math.max(0, now - lastContinuousFireUpdateNanos);
         lastContinuousFireUpdateNanos = now;
+
+        if (worldState.getDifficulty() == Difficulty.EASY) {
+            return true;
+        }
 
         if (isContinuousFireCoolingDown()) {
             continuousFireWasActive = false;
