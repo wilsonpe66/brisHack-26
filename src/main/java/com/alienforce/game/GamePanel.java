@@ -6,6 +6,7 @@ import com.alienforce.entities.Explosion;
 import com.alienforce.entities.GameObject;
 import com.alienforce.entities.Planet;
 import com.alienforce.entities.Player;
+import com.alienforce.game.ViewPort.ViewPortData;
 import com.alienforce.input.InputHandler;
 import com.alienforce.leaderboard.LeaderboardStore;
 import com.alienforce.motion.Position;
@@ -35,7 +36,7 @@ public class GamePanel extends JPanel implements ActionListener {
     private static final Random random = new Random();
 
     private static double pauseTime = 0;
-    private final Lazy<BackGround> backGround = Lazy.of(BackGround::new);
+    private final Lazy<Background> backGround = Lazy.of(Background::new);
     private final Timer gameTimer;
     private final InputHandler inputHandler;
     private final Game game;
@@ -172,36 +173,17 @@ public class GamePanel extends JPanel implements ActionListener {
     protected void paintComponent(final Graphics game) {
         super.paintComponent(game);
 
-        final Graphics2D viewport = (Graphics2D) game.create();
-        try {
-            final double scale = Math.min(
-                getWidth() / (double) Constants.WIDTH,
-                getHeight() / (double) Constants.HEIGHT
-            );
-            final int viewportWidth = (int) Math.round(Constants.WIDTH * scale);
-            final int viewportHeight = (int) Math.round(Constants.HEIGHT * scale);
-            final int offsetX = (getWidth() - viewportWidth) / 2;
-            final int offsetY = (getHeight() - viewportHeight) / 2;
-
-            viewport.translate(offsetX, offsetY);
-            viewport.scale(scale, scale);
-            viewport.clipRect(0, 0, Constants.WIDTH, Constants.HEIGHT);
-            viewport.setRenderingHint(
-                RenderingHints.KEY_INTERPOLATION,
-                RenderingHints.VALUE_INTERPOLATION_BILINEAR
-            );
-
-            drawBackground(viewport);
-            drawObjects(viewport);
-            drawHud(viewport);
-        } finally {
-            viewport.dispose();
-        }
+        final ViewPort viewPort = (viewPortGraphics, viewPortData) -> {
+            drawBackground(viewPortGraphics, viewPortData);
+            drawObjects(viewPortGraphics);
+            drawHud(viewPortGraphics);
+        };
+        viewPort.draw(game, getWidth(), getHeight());
     }
 
-    private void drawBackground(final Graphics graphics) {
+    private void drawBackground(final Graphics graphics, final ViewPortData viewPortData) {
         backGround.get()
-            .ifPresent(backGround -> backGround.drawBackground(graphics));
+            .ifPresent(background -> background.drawBackground(graphics, viewPortData));
         graphics.setColor(Color.WHITE);
     }
 

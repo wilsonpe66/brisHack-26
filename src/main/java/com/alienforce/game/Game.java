@@ -1,5 +1,7 @@
 package com.alienforce.game;
 
+import static com.alienforce.utils.Constants.PLAYER_CARD_DATE;
+
 import com.alienforce.assets.AssetManager;
 import com.alienforce.assets.ImageKey;
 import com.alienforce.assets.SoundLoopKey;
@@ -59,7 +61,6 @@ import net.java.games.input.Event;
 public class Game extends JFrame {
 
     static final String FULL_SCREEN_PROPERTY = "fullScreen";
-    private static final DateTimeFormatter PLAYER_CARD_DATE = DateTimeFormatter.ofPattern("MMM d, yyyy");
     private static final Font ARIAL_FONT = new Font("Arial", Font.PLAIN, 20);
     private static final Font ARIA_BOLD = ARIAL_FONT.deriveFont(Font.BOLD);
     // CardLayout stacks panels on top of each other — only one is visible at a time.

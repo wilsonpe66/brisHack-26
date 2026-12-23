@@ -115,13 +115,12 @@ public class GameOverPanel extends JPanel implements Themes {
         scoreLabel.setText("Score: %,d, Level: %d".formatted(score, level));
 
         leaderboardModel.setRowCount(0);
-        final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MM-dd");
         leaderBoard.getScores()
             .forEach(playerScore -> leaderboardModel.addRow(new Object[]{
                 playerScore.name(),
                 "%,d".formatted(playerScore.score()),
                 playerScore.level(),
-                playerScore.createTime().format(dateFormatter)
+                playerScore.createTime().format(Constants.PLAYER_CARD_DATE)
             }));
     }
 

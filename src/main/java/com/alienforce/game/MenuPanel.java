@@ -2,7 +2,6 @@ package com.alienforce.game;
 
 import static com.alienforce.assets.AssetManager.getImage;
 
-import com.alienforce.assets.AssetManager;
 import com.alienforce.assets.ImageKey;
 import com.alienforce.assets.SoundLoopKey;
 import com.alienforce.assets.SoundManager;
@@ -12,21 +11,19 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Graphics;
-import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Image;
 import java.awt.Insets;
-import java.awt.RenderingHints;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 public class MenuPanel extends JPanel {
 
-    private final Lazy<BackGround> backGround = Lazy.of(BackGround::new);
     //private static final Image SPACE_BACKGROUND = AssetManager.getImage(ImageKey.SPACE_BACKGROUND).get();
     private static final Image BOSS_ALIEN = getImage(ImageKey.ALIEN_BOSS_5).get();
+    private final Lazy<Background> backGround = Lazy.of(Background::new);
 
     public MenuPanel(final Game game) {
         setPreferredSize(new Dimension(Constants.WIDTH, Constants.HEIGHT));
@@ -89,33 +86,16 @@ public class MenuPanel extends JPanel {
     protected void paintComponent(final Graphics graphics) {
         super.paintComponent(graphics);
 
-        final Graphics2D viewport = (Graphics2D) graphics.create();
-        try {
-            final double scale = Math.min(
-                getWidth() / (double) Constants.WIDTH,
-                getHeight() / (double) Constants.HEIGHT
-            );
-            final int viewportWidth = (int) Math.round(Constants.WIDTH * scale);
-            final int viewportHeight = (int) Math.round(Constants.HEIGHT * scale);
-            final int offsetX = (getWidth() - viewportWidth) / 2;
-            final int offsetY = (getHeight() - viewportHeight) / 2;
-
-            viewport.translate(offsetX, offsetY);
-            viewport.scale(scale, scale);
-            viewport.clipRect(0, 0, Constants.WIDTH, Constants.HEIGHT);
-            viewport.setRenderingHint(
-                RenderingHints.KEY_INTERPOLATION,
-                RenderingHints.VALUE_INTERPOLATION_BILINEAR
-            );
-
-            final int windowHeight = getHeight();
-            final int windowWidth = getWidth();
+        final ViewPort viewPort = (viewPortGraphics, viewportData) -> {
             backGround.get()
-                .ifPresent(backGround2 -> backGround2.drawBackground(viewport));
-            graphics.drawImage(BOSS_ALIEN, (windowWidth - windowHeight) / 2, 0, windowHeight, windowHeight, this);
-
-        } finally {
-            viewport.dispose();
-        }
+                .ifPresent(background2 -> background2.drawBackground(viewPortGraphics, viewportData));
+            graphics.drawImage(
+                BOSS_ALIEN,
+                (viewportData.windowWidth() - viewportData.windowHeight()) / 2, 0,
+                viewportData.windowHeight(), viewportData.windowHeight(),
+                this
+            );
+        };
+        viewPort.draw(graphics, getWidth(), getHeight());
     }
 }

@@ -1,5 +1,6 @@
 package com.alienforce.game;
 
+import com.alienforce.game.ViewPort.ViewPortData;
 import com.alienforce.utils.Constants;
 import java.awt.Color;
 import java.awt.Graphics;
@@ -9,7 +10,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-public class BackGround {
+public class Background {
 
     private final Random random = new Random();
     private final Lazy<Set<StarPosition>> stars = Lazy.of(() -> IntStream
@@ -19,14 +20,16 @@ public class BackGround {
         ))
         .collect(Collectors.toUnmodifiableSet()));
 
-    public void drawBackground(final Graphics graphics) {
+    public void drawBackground(final Graphics graphics, final ViewPortData viewPortData) {
         graphics.setColor(Color.WHITE);
 
         stars
             .get()
             .stream()
             .flatMap(Collection::stream)
-            .forEach(star -> graphics.drawRect(star.x(), star.y(), 2, 2));
+            .forEach(star -> graphics.drawRect(
+                (int) (star.x() * viewPortData.scale()), (int) (star.y() * viewPortData.scale()), 2, 2)
+            );
     }
 
     private record StarPosition(int x, int y) {
