@@ -23,7 +23,7 @@ If no player names exist, PLAY opens the modal **Add player name** form directly
 
 When names already exist, PLAY opens a modal **Select Player** form. Saved names appear in case-insensitive alphabetical order as dark profile cards. Each card uses a stable ship avatar and shows the player's total number of started games. When available, it also shows that player's personal-best score, the level reached on that run, and the date the record was set. A player without a completed game instead shows **No completed games yet**.
 
-The cards use alternating dark backgrounds, a blue selected state, 20-pixel left and right margins, and the shared `DarkScrollBarUI`. The current player is preselected when possible. A difficulty control offers **Easy**, **Normal**, and **Hard**; the last choice is restored the next time the dialog opens. Play requires a selected profile, Add New Player opens the name form, and Cancel returns without starting gameplay.
+The cards use alternating dark backgrounds, a blue selected state, 20-pixel left and right margins, and the shared `DarkScrollBarUI`. The current player is preselected when possible. A difficulty control offers **Easy**, **Normal**, and **Hard**; each profile remembers its own last-played choice across application restarts. Selecting another profile updates the control to that player's saved mode. Play requires a selected profile, Add New Player opens the name form, and Cancel returns without starting gameplay.
 
 ## Gameplay
 

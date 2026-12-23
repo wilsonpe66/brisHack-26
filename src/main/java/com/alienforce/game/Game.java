@@ -436,6 +436,14 @@ public class Game extends JFrame {
             difficultyField.setFocusable(false);
             difficultyPanel.add(difficultyField);
 
+            nameField.addListSelectionListener(event -> {
+                if (!event.getValueIsAdjusting() && nameField.getSelectedValue() != null) {
+                    difficultyField.setSelectedItem(
+                        leaderboardStore.difficulty(nameField.getSelectedValue().playerName())
+                    );
+                }
+            });
+
             choices
                 .stream()
                 .filter(choice -> choice.playerName().equalsIgnoreCase(playerName))
@@ -451,7 +459,9 @@ public class Game extends JFrame {
                     .map(PlayerCardInfo::playerName);
 
                 if (selectedValue.isPresent()) {
-                    leaderboardStore.setDifficulty((Difficulty) difficultyField.getSelectedItem());
+                    leaderboardStore.setDifficulty(
+                        selectedValue.get(), (Difficulty) difficultyField.getSelectedItem()
+                    );
                     optNewName.set(selectedValue);
                     modalDialog.dispose();
                     return;

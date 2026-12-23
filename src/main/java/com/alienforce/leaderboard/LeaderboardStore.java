@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +35,7 @@ public final class LeaderboardStore {
     private final List<String> playerNames;
     private final Map<Difficulty, LeaderBoard> leaderBoardByDifficulty;
     private final Map<String, Integer> playCounts;
+    private final Map<String, Difficulty> playerDifficulties;
     private String playerName;
     private Difficulty difficulty;
 
@@ -42,12 +44,14 @@ public final class LeaderboardStore {
         final List<String> playerNames,
         final Map<Difficulty, LeaderBoard> leaderBoardByDifficulty,
         final Map<String, Integer> playCounts,
+        final Map<String, Difficulty> playerDifficulties,
         final String playerName,
         final Difficulty difficulty
     ) {
         this.file = file;
         this.playerName = playerName;
         this.playCounts = playCounts;
+        this.playerDifficulties = playerDifficulties;
         this.difficulty = Objects.requireNonNullElse(difficulty, Difficulty.NORMAL);
         this.playerNames = playerNames;
         this.leaderBoardByDifficulty = leaderBoardByDifficulty;
@@ -68,6 +72,7 @@ public final class LeaderboardStore {
                 .playerNames(new ArrayList<>())
                 .leaderBoardByDifficulty(leaderBoardByDifficulty)
                 .playCounts(new LinkedHashMap<>())
+                .playerDifficulties(new LinkedHashMap<>())
                 .difficulty(Difficulty.NORMAL)
                 .build();
         }
@@ -81,13 +86,21 @@ public final class LeaderboardStore {
                 playerNames.add(trimmedPlayerName);
             }
             final String selectedName = findName(playerNames, playerName);
+            final Difficulty legacyDifficulty = Objects.requireNonNullElse(stored.difficulty(), Difficulty.NORMAL);
+            final Map<String, Difficulty> playerDifficulties = normalizePlayerDifficulties(
+                playerNames, stored.playerDifficulties(), legacyDifficulty
+            );
             return LeaderboardStore
                 .builder()
                 .file(file)
-                .playerNames(stored.playerNames)
-                .leaderBoardByDifficulty(stored.leaderBoardByDifficulty())
-                .playCounts(new LinkedHashMap<>())
-                .difficulty(Difficulty.NORMAL)
+                .playerName(selectedName)
+                .playerNames(playerNames)
+                .leaderBoardByDifficulty(normalizeLeaderBoards(stored.leaderBoardByDifficulty()))
+                .playCounts(normalizePlayCounts(playerNames, stored.playCounts()))
+                .playerDifficulties(playerDifficulties)
+                .difficulty(selectedName == null
+                    ? legacyDifficulty
+                    : playerDifficulties.getOrDefault(selectedName, legacyDifficulty))
                 .build();
         } catch (IOException | RuntimeException exception) {
             throw new RuntimeException(exception);
@@ -125,6 +138,36 @@ public final class LeaderboardStore {
                 .findFirst()
                 .orElse(0);
             normalized.put(name, Math.max(0, count));
+        });
+        return normalized;
+    }
+
+    private static Map<Difficulty, LeaderBoard> normalizeLeaderBoards(
+        final Map<Difficulty, LeaderBoard> storedLeaderBoards
+    ) {
+        final Map<Difficulty, LeaderBoard> normalized = new EnumMap<>(Difficulty.class);
+        for (Difficulty value : Difficulty.values()) {
+            final LeaderBoard stored = storedLeaderBoards == null ? null : storedLeaderBoards.get(value);
+            normalized.put(value, Objects.requireNonNullElseGet(stored, () -> LeaderBoard.builder().build()));
+        }
+        return normalized;
+    }
+
+    private static Map<String, Difficulty> normalizePlayerDifficulties(
+        final List<String> names,
+        final Map<String, Difficulty> storedDifficulties,
+        final Difficulty fallback
+    ) {
+        final Map<String, Difficulty> normalized = new LinkedHashMap<>();
+        names.forEach(name -> {
+            final Difficulty stored = storedDifficulties == null ? null : storedDifficulties.entrySet()
+                .stream()
+                .filter(entry -> entry.getKey().equalsIgnoreCase(name))
+                .map(Map.Entry::getValue)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(null);
+            normalized.put(name, Objects.requireNonNullElse(stored, fallback));
         });
         return normalized;
     }
@@ -172,8 +215,24 @@ public final class LeaderboardStore {
         return difficulty;
     }
 
+    public Difficulty difficulty(final String name) {
+        final String storedName = findName(playerNames, name);
+        return storedName == null
+            ? Difficulty.NORMAL
+            : playerDifficulties.getOrDefault(storedName, Difficulty.NORMAL);
+    }
+
     public void setDifficulty(final Difficulty difficulty) {
+        setDifficulty(playerName, difficulty);
+    }
+
+    public void setDifficulty(final String name, final Difficulty difficulty) {
+        final String storedName = findName(playerNames, name);
+        if (storedName == null) {
+            return;
+        }
         this.difficulty = Objects.requireNonNullElse(difficulty, Difficulty.NORMAL);
+        playerDifficulties.put(storedName, this.difficulty);
         save();
     }
 
@@ -192,6 +251,7 @@ public final class LeaderboardStore {
         }
         playerNames.add(name.trim());
         playCounts.put(name.trim(), 0);
+        playerDifficulties.put(name.trim(), Difficulty.NORMAL);
         save();
         return true;
     }
@@ -202,6 +262,7 @@ public final class LeaderboardStore {
             return false;
         }
         playerName = storedName;
+        difficulty = difficulty(storedName);
         save();
         return true;
     }
@@ -217,7 +278,7 @@ public final class LeaderboardStore {
         }
 
         final StoredLeaderboard stored = new StoredLeaderboard(
-            playerName, playerNames, leaderBoardByDifficulty, playCounts, difficulty
+            playerName, playerNames, leaderBoardByDifficulty, playCounts, playerDifficulties, difficulty
         );
         try {
             Files.createDirectories(file.getParent());
@@ -234,6 +295,7 @@ public final class LeaderboardStore {
         List<String> playerNames,
         Map<Difficulty, LeaderBoard> leaderBoardByDifficulty,
         Map<String, Integer> playCounts,
+        Map<String, Difficulty> playerDifficulties,
         Difficulty difficulty
     ) {
 
