@@ -162,7 +162,7 @@ public class GamePanel extends JPanel implements ActionListener {
         final Player player = worldState.getPlayer();
         if (player.isDead()) {
             stopGame();
-            game.showGameOver(worldState.gameLevel().levelNumber() + 1, player.getScore());
+            game.showGameOver(worldState.gameLevel().levelNumber() + 1, worldState.getDifficulty(), player.getScore());
         }
         repaint();
     }

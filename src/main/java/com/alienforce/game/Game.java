@@ -26,7 +26,6 @@ import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,8 +40,8 @@ import javax.swing.BoxLayout;
 import javax.swing.DefaultListModel;
 import javax.swing.ImageIcon;
 import javax.swing.InputMap;
-import javax.swing.JComponent;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -327,9 +326,17 @@ public class Game extends JFrame {
         showGameSameUser();
     }
 
-    public void showGameOver(final int level, final int score) {
+    public void showGameOver(final int level, final Difficulty difficulty, final int score) {
         useMenuInputs.set(true);
-        leaderboardStore.record(playerName, level, score);
+        leaderboardStore.addPlayerScore(
+            PlayerScore
+                .builder()
+                .name(playerName)
+                .level(level)
+                .difficulty(difficulty)
+                .score(score)
+                .build()
+        );
 
         gameOverPanel.setScore(score, level, gamepanel.worldState.getLeaderBoardStore().leaderBoard());
         SoundManager.stop(SoundLoopKey.BACK_GROUND);
@@ -352,8 +359,14 @@ public class Game extends JFrame {
         final Player player = gamepanel.worldState.getPlayer();
         if (player.isAlive() && player.getScore() > 0) {
             player.die();
-            leaderboardStore.record(
-                player.name(), gamepanel.worldState.gameLevel().levelNumber() + 1, player.getScore()
+            leaderboardStore.addPlayerScore(
+                PlayerScore
+                    .builder()
+                    .name(player.name())
+                    .level(gamepanel.worldState.gameLevel().levelNumber() + 1)
+                    .difficulty(gamepanel.worldState.getDifficulty())
+                    .score(player.getScore())
+                    .build()
             );
         }
         dispose();

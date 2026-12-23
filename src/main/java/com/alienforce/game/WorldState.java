@@ -226,6 +226,10 @@ public class WorldState {
     }
 
     public void updateState() {
+        if (inputHandler.isEscapePressed()) {
+            player.die();
+        }
+
         inputHandler.updateGamePad();
         final boolean pausedPressed = inputHandler.isPausedPressed();
         if (pausedPressed != lastIsPressedState) {

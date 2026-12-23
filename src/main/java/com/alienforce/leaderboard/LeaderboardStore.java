@@ -14,8 +14,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import lombok.Builder;
 
 /// Persists the player name and the ten most recent game scores as JSON.
+@Builder(toBuilder = true)
 public final class LeaderboardStore {
 
     private static final int MAX_RECORDS = 10;
@@ -27,25 +32,25 @@ public final class LeaderboardStore {
     @JsonIgnore
     private final Path file;
     private final List<String> playerNames;
-    private final LeaderBoard leaderBoard;
+    private final Map<Difficulty, LeaderBoard> leaderBoardByDifficulty;
     private final Map<String, Integer> playCounts;
     private String playerName;
     private Difficulty difficulty;
 
     private LeaderboardStore(
         final Path file,
-        final String playerName,
         final List<String> playerNames,
-        final LeaderBoard leaderBoard,
+        final Map<Difficulty, LeaderBoard> leaderBoardByDifficulty,
         final Map<String, Integer> playCounts,
+        final String playerName,
         final Difficulty difficulty
     ) {
         this.file = file;
         this.playerName = playerName;
-        this.playerNames = playerNames;
-        this.leaderBoard = leaderBoard;
         this.playCounts = playCounts;
         this.difficulty = Objects.requireNonNullElse(difficulty, Difficulty.NORMAL);
+        this.playerNames = playerNames;
+        this.leaderBoardByDifficulty = leaderBoardByDifficulty;
     }
 
     public static LeaderboardStore load() {
@@ -55,9 +60,16 @@ public final class LeaderboardStore {
             ".alien-force-leaderboard.json"
         );
         if (!Files.exists(file)) {
-            return new LeaderboardStore(
-                file, null, new ArrayList<>(), LeaderBoard.builder().build(), new LinkedHashMap<>(), Difficulty.NORMAL
-            );
+            final Map<Difficulty, LeaderBoard> leaderBoardByDifficulty = Stream.of(Difficulty.values())
+                .collect(Collectors.toMap(Function.identity(), _ -> LeaderBoard.builder().build()));
+            return LeaderboardStore
+                .builder()
+                .file(file)
+                .playerNames(new ArrayList<>())
+                .leaderBoardByDifficulty(leaderBoardByDifficulty)
+                .playCounts(new LinkedHashMap<>())
+                .difficulty(Difficulty.NORMAL)
+                .build();
         }
 
         try {
@@ -69,14 +81,14 @@ public final class LeaderboardStore {
                 playerNames.add(trimmedPlayerName);
             }
             final String selectedName = findName(playerNames, playerName);
-            return new LeaderboardStore(
-                file,
-                selectedName,
-                playerNames,
-                stored.leaderBoard(),
-                normalizePlayCounts(playerNames, stored.playCounts()),
-                stored.difficulty()
-            );
+            return LeaderboardStore
+                .builder()
+                .file(file)
+                .playerNames(stored.playerNames)
+                .leaderBoardByDifficulty(stored.leaderBoardByDifficulty())
+                .playCounts(new LinkedHashMap<>())
+                .difficulty(Difficulty.NORMAL)
+                .build();
         } catch (IOException | RuntimeException exception) {
             throw new RuntimeException(exception);
         }
@@ -137,7 +149,7 @@ public final class LeaderboardStore {
     }
 
     public LeaderBoard leaderBoard() {
-        return leaderBoard;
+        return leaderBoardByDifficulty.get(difficulty);
     }
 
     public String playerName() {
@@ -194,15 +206,8 @@ public final class LeaderboardStore {
         return true;
     }
 
-    public void record(final String name, final int level, final int score) {
-        leaderBoard.addPlayerScore(
-            PlayerScore
-                .builder()
-                .name(name)
-                .level(level)
-                .score(score)
-                .build()
-        );
+    public void addPlayerScore(final PlayerScore playerScore) {
+        leaderBoardByDifficulty.get(difficulty).addPlayerScore(playerScore);
         save();
     }
 
@@ -212,7 +217,7 @@ public final class LeaderboardStore {
         }
 
         final StoredLeaderboard stored = new StoredLeaderboard(
-            playerName, playerNames, leaderBoard, playCounts, difficulty
+            playerName, playerNames, leaderBoardByDifficulty, playCounts, difficulty
         );
         try {
             Files.createDirectories(file.getParent());
@@ -227,7 +232,7 @@ public final class LeaderboardStore {
     private record StoredLeaderboard(
         String playerName,
         List<String> playerNames,
-        LeaderBoard leaderBoard,
+        Map<Difficulty, LeaderBoard> leaderBoardByDifficulty,
         Map<String, Integer> playCounts,
         Difficulty difficulty
     ) {

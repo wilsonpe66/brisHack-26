@@ -1,18 +1,24 @@
 package com.alienforce.input;
 
 import com.alienforce.game.Game;
-import lombok.Getter;
-import net.java.games.input.Event;
-
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
+import lombok.Getter;
+import net.java.games.input.Event;
 
 public class InputHandler implements KeyListener {
 
+    // Double-brace initializer: creates an anonymous HashMap subclass and immediately
+    // populates it. Each entry maps a key code to a lambda that sets the corresponding flag.
+    // Consumer<Boolean> accepts true (pressed) or false (released).
+    private final Map<Integer, Consumer<Boolean>> keyMap;
+    private final GamePadManager gamePadManager = new GamePadManager(this::gamePadEventHandler);
     private Game game = null;
+    @Getter
+    private boolean escapePressed;
     @Getter
     private boolean muteTogglePressed;
     @Getter
@@ -29,15 +35,11 @@ public class InputHandler implements KeyListener {
     private boolean superShootPressed;
     @Getter
     private boolean pausedPressed;
-    // Double-brace initializer: creates an anonymous HashMap subclass and immediately
-    // populates it. Each entry maps a key code to a lambda that sets the corresponding flag.
-    // Consumer<Boolean> accepts true (pressed) or false (released).
-    private final Map<Integer, Consumer<Boolean>> keyMap;
-    private final GamePadManager gamePadManager = new GamePadManager(this::gamePadEventHandler);
 
     public InputHandler(final Game game) {
         this.game = game;
         keyMap = new HashMap<>() {{
+            put(KeyEvent.VK_ESCAPE, v -> escapePressed = v);
             put(KeyEvent.VK_M, v -> muteTogglePressed = v);
             put(KeyEvent.VK_W, v -> upPressed = v);
             put(KeyEvent.VK_UP, v -> upPressed = v);
@@ -153,6 +155,7 @@ public class InputHandler implements KeyListener {
      * Clear all key states. Call when restarting so keys held during game over don't carry over.
      */
     public void clearAllKeys() {
+        escapePressed = false;
         muteTogglePressed = false;
         leftPressed = false;
         rightPressed = false;
