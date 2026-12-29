@@ -175,7 +175,12 @@ public class Game extends JFrame {
             playerCardInfoList.forEach(this::addElement);
         }};
 
-        final JList<PlayerCardInfo> list = new JList<>(model);
+        final JList<PlayerCardInfo> list = new JList<>(model) {
+            @Override
+            public boolean getScrollableTracksViewportWidth() {
+                return true;
+            }
+        };
         list.setCellRenderer(new PlayerCardRenderer());
         list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         list.setBackground(Themes.TABLE_BACKGROUND);
@@ -185,6 +190,7 @@ public class Game extends JFrame {
         list.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
 
         final JScrollPane jScrollPane = new JScrollPane(list);
+        jScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         jScrollPane.setBorder(BorderFactory.createLineBorder(Themes.TABLE_GRID));
         jScrollPane.getViewport().setBackground(Themes.TABLE_BACKGROUND);
         final JScrollBar nameScrollBar = jScrollPane.getVerticalScrollBar();
@@ -609,7 +615,7 @@ public class Game extends JFrame {
             detailsPanel.setOpaque(false);
             detailsPanel.add(playerNameLabel, BorderLayout.NORTH);
 
-            final JPanel statsPanel = new JPanel(new GridLayout(1, 4, 18, 0));
+            final JPanel statsPanel = new JPanel(new GridLayout(2, 2, 12, 0));
             statsPanel.setOpaque(false);
             statsPanel.add(bestScoreLabel);
             statsPanel.add(bestLevelLabel);
