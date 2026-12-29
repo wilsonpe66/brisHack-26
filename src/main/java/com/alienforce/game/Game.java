@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
 import javax.swing.AbstractAction;
@@ -185,8 +186,9 @@ public class Game extends JFrame {
     /// Builds the scrollable player selection list.
     ///
     /// @param playerCardInfoList the player card info list
+    /// @param playerName         the player's name
     /// @return the list and its enclosing scroll pane
-    private static PlayerSelectionList getPlayerSectionList(final List<PlayerCardInfo> playerCardInfoList) {
+    private static PlayerSelectionList getPlayerSectionList(final List<PlayerCardInfo> playerCardInfoList, final String playerName) {
         final DefaultListModel<PlayerCardInfo> model = new DefaultListModel<>() {{
             playerCardInfoList.forEach(this::addElement);
         }};
@@ -216,6 +218,16 @@ public class Game extends JFrame {
         nameScrollBar.setBackground(Themes.SCROLLBAR_TRACK);
         nameScrollBar.setUnitIncrement(100);
         nameScrollBar.setUI(new DarkScrollBarUI());
+        final AtomicInteger index = new AtomicInteger(-1);
+        playerCardInfoList
+            .stream()
+            .takeWhile(s -> !s.playerName().equals(playerName))
+            .forEach(_ -> index.incrementAndGet());
+
+        final int selectedIndex = index.get();
+        if (selectedIndex > -1) {
+            list.setSelectedIndex(selectedIndex);
+        }
         return new PlayerSelectionList(jScrollPane, list);
     }
 
@@ -365,9 +377,9 @@ public class Game extends JFrame {
 
     /// Records the completed game and displays its score and leaderboard.
     ///
-    /// @param level the level
+    /// @param level      the level
     /// @param difficulty the game difficulty
-    /// @param score the score
+    /// @param score      the score
     public void showGameOver(final int level, final Difficulty difficulty, final int score) {
         useMenuInputs.set(true);
         leaderboardStore.addPlayerScore(
@@ -465,7 +477,7 @@ public class Game extends JFrame {
             label.setFont(ARIA_BOLD);
             label.setForeground(Color.YELLOW);
 
-            final PlayerSelectionList playerSelection = getPlayerSectionList(choices);
+            final PlayerSelectionList playerSelection = getPlayerSectionList(choices, playerName);
             final JList<PlayerCardInfo> nameField = playerSelection.list();
             final JScrollPane nameScrollPane = playerSelection.pane();
             subPanel.setLayout(new BorderLayout());
@@ -477,7 +489,7 @@ public class Game extends JFrame {
             difficultyLabel.setFont(ARIA_BOLD);
             difficultyLabel.setForeground(Color.YELLOW);
             final JComboBox<String> difficultyField = new JComboBox<>(Difficulty.labels.toArray(String[]::new));
-            difficultyField.setSelectedItem(leaderboardStore.difficulty());
+            difficultyField.setSelectedItem(leaderboardStore.difficulty().label());
             difficultyField.setFont(ARIAL_FONT.deriveFont(Font.BOLD, 16f));
             difficultyField.setBackground(Themes.TABLE_BACKGROUND);
             difficultyField.setForeground(Color.WHITE);
@@ -550,7 +562,7 @@ public class Game extends JFrame {
 
     /// Prompts for a player name and returns an empty optional on cancellation.
     ///
-    /// @param parent the parent
+    /// @param parent      the parent
     /// @param initialName the initial name
     /// @return prompts for a player name and returns an empty optional on cancellation
     private Optional<String> requestNewName(final Frame parent, final String initialName) {
@@ -616,9 +628,7 @@ public class Game extends JFrame {
     /// Creates a `PlayerSelectionList` with the supplied configuration.
     ///
     /// @param pane the pane
-    /// @param list the list
-    /// Groups the player selection list with its scroll pane.
-    ///
+    /// @param list the list Groups the player selection list with its scroll pane.
     /// @param pane the pane
     /// @param list the list
     private record PlayerSelectionList(JScrollPane pane, JList<PlayerCardInfo> list) {
@@ -627,16 +637,14 @@ public class Game extends JFrame {
 
     /// Contains the player identity and statistics displayed on a selection card.
     ///
-    /// @param playerName the player name
-    /// @param imageKey the image key
+    /// @param playerName  the player name
+    /// @param imageKey    the image key
     /// @param playerScore the completed game score
-    /// @param playCount the play count
-    /// Creates a `PlayerCardInfo` with the supplied configuration.
-    ///
-    /// @param playerName the player name
-    /// @param imageKey the image key
+    /// @param playCount   the play count Creates a `PlayerCardInfo` with the supplied configuration.
+    /// @param playerName  the player name
+    /// @param imageKey    the image key
     /// @param playerScore the completed game score
-    /// @param playCount the play count
+    /// @param playCount   the play count
     public record PlayerCardInfo(String playerName, ImageKey imageKey, PlayerScore playerScore, int playCount) {
 
         /// Formats the personal best score for a player card.
@@ -714,10 +722,10 @@ public class Game extends JFrame {
 
         /// Configures a player card for the requested list entry.
         ///
-        /// @param list the list
-        /// @param value the value
-        /// @param index the index
-        /// @param isSelected the is selected
+        /// @param list         the list
+        /// @param value        the value
+        /// @param index        the index
+        /// @param isSelected   the is selected
         /// @param cellHasFocus the cell has focus
         /// @return this renderer configured for the player
         @Override
