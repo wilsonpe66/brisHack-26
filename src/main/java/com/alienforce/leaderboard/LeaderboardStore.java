@@ -3,9 +3,6 @@ package com.alienforce.leaderboard;
 import com.alienforce.game.Difficulty;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,16 +16,21 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.Builder;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 /// Persists the player name and the ten most recent game scores as JSON.
 @Builder(toBuilder = true)
 public final class LeaderboardStore {
 
     private static final int MAX_RECORDS = 10;
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
-        .registerModule(new JavaTimeModule())
-        .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
-        .enable(SerializationFeature.INDENT_OUTPUT);
+    private static final ObjectMapper OBJECT_MAPPER = JsonMapper
+        .builder()
+        .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
+        .enable(SerializationFeature.INDENT_OUTPUT)
+        .build();
 
     @JsonIgnore
     private final Path file;
@@ -102,7 +104,7 @@ public final class LeaderboardStore {
                     ? legacyDifficulty
                     : playerDifficulties.getOrDefault(selectedName, legacyDifficulty))
                 .build();
-        } catch (IOException | RuntimeException exception) {
+        } catch (RuntimeException exception) {
             throw new RuntimeException(exception);
         }
     }
@@ -192,6 +194,10 @@ public final class LeaderboardStore {
     }
 
     public LeaderBoard leaderBoard() {
+        return leaderBoard(difficulty);
+    }
+
+    public LeaderBoard leaderBoard(final Difficulty difficulty) {
         return leaderBoardByDifficulty.get(difficulty);
     }
 

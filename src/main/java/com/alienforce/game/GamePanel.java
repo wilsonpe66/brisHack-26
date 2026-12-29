@@ -200,7 +200,7 @@ public class GamePanel extends JPanel implements ActionListener {
         graphics.setFont(CustomFonts.PLAIN_10.deriveFont(Font.BOLD, 14f));
         graphics.setColor(Color.GREEN);
         graphics.setFont(CustomFonts.HUD_TITLE.deriveFont(CustomFonts.HUD_TITLE.getSize()*.3f));
-        graphics.drawString(worldState.getDifficulty().toString(), 98, 67);
+        graphics.drawString(worldState.getDifficulty().label(), 98, 67);
 
         final String scoreString = "Score: %,d".formatted(player.getScore());
         final String levelAsLabel = "Level: %s".formatted(levelNumber);

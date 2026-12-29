@@ -434,7 +434,7 @@ public class Game extends JFrame {
             final JLabel difficultyLabel = (JLabel) difficultyPanel.add(new JLabel("Difficulty"));
             difficultyLabel.setFont(ARIA_BOLD);
             difficultyLabel.setForeground(Color.YELLOW);
-            final JComboBox<Difficulty> difficultyField = new JComboBox<>(Difficulty.values());
+            final JComboBox<String> difficultyField = new JComboBox<>(Difficulty.labels.toArray(String[]::new));
             difficultyField.setSelectedItem(leaderboardStore.difficulty());
             difficultyField.setFont(ARIAL_FONT.deriveFont(Font.BOLD, 16f));
             difficultyField.setBackground(Themes.TABLE_BACKGROUND);
@@ -466,7 +466,7 @@ public class Game extends JFrame {
 
                 if (selectedValue.isPresent()) {
                     leaderboardStore.setDifficulty(
-                        selectedValue.get(), (Difficulty) difficultyField.getSelectedItem()
+                        selectedValue.get(), Difficulty.valueFromLabel((String) difficultyField.getSelectedItem())
                     );
                     optNewName.set(selectedValue);
                     modalDialog.dispose();

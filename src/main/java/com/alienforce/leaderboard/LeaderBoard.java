@@ -20,7 +20,7 @@ public class LeaderBoard {
         .comparing(PlayerScore::score).reversed()
         .thenComparing(Comparator.comparing(PlayerScore::createTime).reversed());
 
-    final Map<String, PlayerScore> personalBest;
+    Map<String, PlayerScore> personalBest;
     List<PlayerScore> scores;
 
     public Map<String, PlayerScore> getPersonalBest() {
