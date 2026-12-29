@@ -58,6 +58,7 @@ import javax.swing.border.EmptyBorder;
 import lombok.Getter;
 import net.java.games.input.Event;
 
+/// Coordinates the application window, player selection, and game screens.
 public class Game extends JFrame {
 
     static final String FULL_SCREEN_PROPERTY = "fullScreen";
@@ -74,17 +75,16 @@ public class Game extends JFrame {
     private final LeaderboardStore leaderboardStore;
     private Rectangle windowedBounds;
     private GraphicsDevice fullScreenDevice;
-    /**
-     * -- GETTER -- Returns whether the game is currently displayed in fullscreen mode. /// ///
-     *
-     * @return `true` while fullscreen is active; otherwise `false`
-     */
+    /// -- GETTER -- Returns whether the game is currently displayed in fullscreen mode.
+    ///
+    /// @return `true` while fullscreen is active; otherwise `false`
     @Getter
     private boolean fullScreen;
     private boolean changingDisplayMode;
     @Getter
     private String playerName;
 
+    /// Creates a `Game` with its default configuration.
     public Game() {
         leaderboardStore = LeaderboardStore.load();
         playerName = leaderboardStore.playerName();
@@ -103,11 +103,17 @@ public class Game extends JFrame {
         setIconImages(loadWindowIcons());
         setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
+            /// Saves the active game as appropriate and exits.
+            ///
+            /// @param event the event
             @Override
             public void windowClosing(final WindowEvent event) {
                 quit();
             }
 
+            /// Pauses an active game when the window loses focus.
+            ///
+            /// @param event the event
             public void windowDeactivated(final WindowEvent event) {
                 if (changingDisplayMode) {
                     return;
@@ -159,23 +165,36 @@ public class Game extends JFrame {
         return fullScreen ? "Restore Screen" : "Full Screen";
     }
 
+    /// Returns the operating system user name, or an empty string if unavailable.
+    ///
+    /// @return the operating system user name, or an empty string if unavailable
     private static String platformUserName() {
         final String platformName = System.getProperty("user.name", "").trim();
         return platformName.length() <= 50 ? platformName : "";
     }
 
+    /// Creates an opaque black panel.
+    ///
+    /// @return the new black panel
     private static JPanel getBlackPanel() {
         final JPanel blackPanel = new JPanel(new FlowLayout());
         blackPanel.setBackground(Color.BLACK);
         return blackPanel;
     }
 
+    /// Builds the scrollable player selection list.
+    ///
+    /// @param playerCardInfoList the player card info list
+    /// @return the list and its enclosing scroll pane
     private static PlayerSelectionList getPlayerSectionList(final List<PlayerCardInfo> playerCardInfoList) {
         final DefaultListModel<PlayerCardInfo> model = new DefaultListModel<>() {{
             playerCardInfoList.forEach(this::addElement);
         }};
 
         final JList<PlayerCardInfo> list = new JList<>(model) {
+            /// Keeps the player list fitted to the viewport width.
+            ///
+            /// @return keeps the player list fitted to the viewport width
             @Override
             public boolean getScrollableTracksViewportWidth() {
                 return true;
@@ -200,6 +219,9 @@ public class Game extends JFrame {
         return new PlayerSelectionList(jScrollPane, list);
     }
 
+    /// Updates input state in response to a gamepad event.
+    ///
+    /// @param event the event
     private void gamePadEventHandler(final Event event) {
         switch (event.getComponent().getName()) {
             case "A", "X", "rz", "Right Thumb", "Start" -> {
@@ -212,9 +234,7 @@ public class Game extends JFrame {
         }
     }
 
-    /**
-     * Register key bindings on the root pane so they work regardless of which panel or component currently has focus.
-     */
+    /// Register key bindings on the root pane so they work regardless of which panel or component currently has focus.
     private void registerGlobalKeyBindings() {
         final JRootPane rootPane1 = getRootPane();
         final InputMap inputMap = rootPane1.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
@@ -222,6 +242,9 @@ public class Game extends JFrame {
 
         inputMap.put(KeyStroke.getKeyStroke("pressed M"), "toggleMute");
         actionMap.put("toggleMute", new AbstractAction() {
+            /// Handles the action event.
+            ///
+            /// @param e the e
             @Override
             public void actionPerformed(ActionEvent e) {
                 SoundManager.setMuted(!Settings.muted);
@@ -230,6 +253,9 @@ public class Game extends JFrame {
 
         inputMap.put(KeyStroke.getKeyStroke("pressed F11"), "toggleFullScreen");
         actionMap.put("toggleFullScreen", new AbstractAction() {
+            /// Handles the action event.
+            ///
+            /// @param event the event
             @Override
             public void actionPerformed(final ActionEvent event) {
                 toggleFullScreen();
@@ -238,6 +264,9 @@ public class Game extends JFrame {
 
         inputMap.put(KeyStroke.getKeyStroke("pressed ESCAPE"), "exitFullScreen");
         actionMap.put("exitFullScreen", new AbstractAction() {
+            /// Handles the action event.
+            ///
+            /// @param event the event
             @Override
             public void actionPerformed(final ActionEvent event) {
                 if (fullScreen) {
@@ -309,6 +338,7 @@ public class Game extends JFrame {
         fullScreenDevice = null;
     }
 
+    /// Starts a new game for the selected player, requesting a name when needed.
     public void showGameSameUser() {
         if (playerName == null || playerName.isBlank()) {
             return;
@@ -325,6 +355,7 @@ public class Game extends JFrame {
         mainContainer.getComponent(1).requestFocusInWindow();
     }
 
+    /// Selects a player before starting a new game.
     public void showGameSwitchUser() {
         if (!ensurePlayerName()) {
             return;
@@ -332,6 +363,11 @@ public class Game extends JFrame {
         showGameSameUser();
     }
 
+    /// Records the completed game and displays its score and leaderboard.
+    ///
+    /// @param level the level
+    /// @param difficulty the game difficulty
+    /// @param score the score
     public void showGameOver(final int level, final Difficulty difficulty, final int score) {
         useMenuInputs.set(true);
         leaderboardStore.addPlayerScore(
@@ -351,15 +387,18 @@ public class Game extends JFrame {
 
     }
 
+    /// Returns to the menu with the current player selected.
     public void restartGameSameUser() {
         gamepanel.reset(leaderboardStore.difficulty());
         showGameSameUser();
     }
 
+    /// Returns to the menu and requests player selection.
     public void restartGame() {
         showGameSwitchUser();
     }
 
+    /// Records an active game when appropriate and exits the application.
     public void quit() {
         useMenuInputs.set(false);
         final Player player = gamepanel.worldState.getPlayer();
@@ -379,6 +418,9 @@ public class Game extends JFrame {
         System.exit(0);
     }
 
+    /// Prompts for player selection or creation when a name is required.
+    ///
+    /// @return `true` if a player was selected
     private boolean ensurePlayerName() {
         final List<ImageKey> imageKeys = List.of(
             ImageKey.SPACE_SHIP_1, ImageKey.SPACE_SHIP_2, ImageKey.SPACE_SHIP_3, ImageKey.SPACE_SHIP_4, ImageKey.SPACE_SHIP_5,
@@ -506,6 +548,11 @@ public class Game extends JFrame {
         }
     }
 
+    /// Prompts for a player name and returns an empty optional on cancellation.
+    ///
+    /// @param parent the parent
+    /// @param initialName the initial name
+    /// @return prompts for a player name and returns an empty optional on cancellation
     private Optional<String> requestNewName(final Frame parent, final String initialName) {
         final JDialog modalDialog = new JDialog(parent, "Add player name", true);
         modalDialog.setMinimumSize(new Dimension(700, 150));
@@ -554,6 +601,10 @@ public class Game extends JFrame {
         return optNewName.get();
     }
 
+    /// Selects a stored player and updates the active player name.
+    ///
+    /// @param name the player name
+    /// @return `true` if the stored player was selected
     private boolean selectPlayerName(final String name) {
         if (!leaderboardStore.selectPlayerName(name)) {
             return false;
@@ -562,31 +613,64 @@ public class Game extends JFrame {
         return true;
     }
 
+    /// Creates a `PlayerSelectionList` with the supplied configuration.
+    ///
+    /// @param pane the pane
+    /// @param list the list
+    /// Groups the player selection list with its scroll pane.
+    ///
+    /// @param pane the pane
+    /// @param list the list
     private record PlayerSelectionList(JScrollPane pane, JList<PlayerCardInfo> list) {
 
     }
 
+    /// Contains the player identity and statistics displayed on a selection card.
+    ///
+    /// @param playerName the player name
+    /// @param imageKey the image key
+    /// @param playerScore the completed game score
+    /// @param playCount the play count
+    /// Creates a `PlayerCardInfo` with the supplied configuration.
+    ///
+    /// @param playerName the player name
+    /// @param imageKey the image key
+    /// @param playerScore the completed game score
+    /// @param playCount the play count
     public record PlayerCardInfo(String playerName, ImageKey imageKey, PlayerScore playerScore, int playCount) {
 
+        /// Formats the personal best score for a player card.
+        ///
+        /// @return formats the personal best score for a player card
         String bestScoreLabel() {
             return playerScore == null ? "Best score  —" : "Best score  %,d".formatted(playerScore.score());
         }
 
+        /// Formats the personal best level for a player card.
+        ///
+        /// @return formats the personal best level for a player card
         String bestLevelLabel() {
             return playerScore == null ? "Best level  —" : "Best level  %d".formatted(playerScore.level());
         }
 
+        /// Formats the date of the personal best, or a message when no games exist.
+        ///
+        /// @return formats the date of the personal best, or a message when no games exist
         String bestDateLabel() {
             return playerScore == null
                 ? "No completed games yet"
                 : "Best set  %s".formatted(playerScore.createTime().format(PLAYER_CARD_DATE));
         }
 
+        /// Formats the number of recorded plays for a player card.
+        ///
+        /// @return formats the number of recorded plays for a player card
         String playCountLabel() {
             return "Plays  %,d".formatted(playCount);
         }
     }
 
+    /// Renders player selection cards with avatars and statistics.
     public static class PlayerCardRenderer extends JPanel implements ListCellRenderer<PlayerCardInfo> {
 
         private final Map<ImageKey, ImageIcon> imageMap = new HashMap<>();
@@ -597,6 +681,7 @@ public class Game extends JFrame {
         private final JLabel playCountLabel = new JLabel();
         private final JLabel avatarLabel = new JLabel();
 
+        /// Creates a `PlayerCardRenderer` with its default configuration.
         public PlayerCardRenderer() {
             setLayout(new BorderLayout(16, 0));
             setOpaque(true);
@@ -627,6 +712,14 @@ public class Game extends JFrame {
             add(detailsPanel, BorderLayout.CENTER);
         }
 
+        /// Configures a player card for the requested list entry.
+        ///
+        /// @param list the list
+        /// @param value the value
+        /// @param index the index
+        /// @param isSelected the is selected
+        /// @param cellHasFocus the cell has focus
+        /// @return this renderer configured for the player
         @Override
         public Component getListCellRendererComponent(final JList<? extends PlayerCardInfo> list, final PlayerCardInfo value, final int index,
             final boolean isSelected,

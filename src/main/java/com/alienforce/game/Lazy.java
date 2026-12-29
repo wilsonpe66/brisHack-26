@@ -33,17 +33,27 @@ final class Lazy<ValueType> {
         this.value = value;
     }
 
+    /// Creates a lazy value whose supplier is called on first access.
+    ///
+    /// @param <ElementType> the type of value or entity produced
+    /// @param supplier the supplier used to compute the value on first access
+    /// @return the unevaluated lazy container
     public static <ElementType> Lazy<ElementType> of(final Supplier<ElementType> supplier) {
         return new Lazy<>(supplier);
     }
 
+    /// Creates a lazy container for an already available, possibly null value.
+    ///
+    /// @param <ElementType> the type of value or entity produced
+    /// @param value the value
+    /// @return the initialized lazy container
     public static <ElementType> Lazy<ElementType> ofValue(final ElementType value) {
         return new Lazy<>(value, false);
     }
 
-    /// Returns the stream of the value. If the value is not loaded then it will be constructed from the supplier.
+    /// Returns the cached value, computing it from the supplier on first access.
     ///
-    /// @return an Optional of ValueType.
+    /// @return the value, or an empty optional if the computed value is `null`
     Optional<ValueType> get() {
         if (isLoaded) {
             return Optional.ofNullable(value);

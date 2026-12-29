@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+/// Draws a lazily generated star field.
 public class Background {
 
     private final Random random = new Random();
@@ -20,6 +21,10 @@ public class Background {
         ))
         .collect(Collectors.toUnmodifiableSet()));
 
+    /// Draws the background in the supplied viewport.
+    ///
+    /// @param graphics the graphics context to draw into
+    /// @param viewPortData the viewport dimensions and scale
     public void drawBackground(final Graphics graphics, final ViewPortData viewPortData) {
         graphics.setColor(Color.WHITE);
 
@@ -32,6 +37,14 @@ public class Background {
             );
     }
 
+    /// Creates a `StarPosition` with the supplied configuration.
+    ///
+    /// @param x the horizontal coordinate
+    /// @param y the vertical coordinate
+    /// Stores the coordinates of a background star.
+    ///
+    /// @param x the horizontal coordinate
+    /// @param y the vertical coordinate
     private record StarPosition(int x, int y) {
 
     }

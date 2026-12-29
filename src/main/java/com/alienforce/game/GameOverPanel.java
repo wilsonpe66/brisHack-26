@@ -22,11 +22,15 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 
+/// Displays the completed game score and leaderboard.
 public class GameOverPanel extends JPanel implements Themes {
 
     private final JLabel scoreLabel;
     private final DefaultTableModel leaderboardModel;
 
+    /// Creates a `GameOverPanel` with the supplied configuration.
+    ///
+    /// @param game the application or drawing context
     public GameOverPanel(final Game game) {
         setPreferredSize(new Dimension(Constants.WIDTH, Constants.HEIGHT));
         setBackground(new Color(30, 30, 40));
@@ -51,6 +55,11 @@ public class GameOverPanel extends JPanel implements Themes {
         add(scoreLabel, gbc);
 
         leaderboardModel = new DefaultTableModel(new Object[]{"Player", "Score", "Level", "Date"}, 0) {
+            /// Disables editing of leaderboard cells.
+            ///
+            /// @param row the row
+            /// @param column the column
+            /// @return `false` for every leaderboard cell
             @Override
             public boolean isCellEditable(final int row, final int column) {
                 return false;
@@ -110,6 +119,11 @@ public class GameOverPanel extends JPanel implements Themes {
         add(buttonPanel, gbc);
     }
 
+    /// Updates the displayed score, level, and leaderboard rows.
+    ///
+    /// @param score the score
+    /// @param level the level
+    /// @param leaderBoard the leader board
     public void setScore(final int score, final int level, final LeaderBoard leaderBoard) {
         scoreLabel.setText("Score: %,d, Level: %d".formatted(score, level));
 
@@ -123,8 +137,18 @@ public class GameOverPanel extends JPanel implements Themes {
             }));
     }
 
+    /// Styles leaderboard rows and aligns their values.
     private static final class LeaderboardCellRenderer extends DefaultTableCellRenderer {
 
+        /// Configures the appearance of the requested table cell.
+        ///
+        /// @param table the table
+        /// @param value the value
+        /// @param selected the selected
+        /// @param focused the focused
+        /// @param row the row
+        /// @param column the column
+        /// @return this renderer configured for the cell
         @Override
         public Component getTableCellRendererComponent(
             final JTable table,
@@ -145,13 +169,24 @@ public class GameOverPanel extends JPanel implements Themes {
         }
     }
 
+    /// Styles and centers leaderboard column headings.
     private static final class LeaderboardHeaderRenderer extends DefaultTableCellRenderer {
 
+        /// Creates a `LeaderboardHeaderRenderer` with its default configuration.
         private LeaderboardHeaderRenderer() {
             setHorizontalAlignment(CENTER);
             setOpaque(true);
         }
 
+        /// Configures the appearance of the requested table cell.
+        ///
+        /// @param table the table
+        /// @param value the value
+        /// @param selected the selected
+        /// @param focused the focused
+        /// @param row the row
+        /// @param column the column
+        /// @return this renderer configured for the cell
         @Override
         public Component getTableCellRendererComponent(
             final JTable table,

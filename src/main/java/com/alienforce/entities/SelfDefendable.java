@@ -13,12 +13,23 @@ import com.alienforce.utils.PiConstants;
 
 import java.util.stream.Stream;
 
+/// Creates bullets and supplies progressively wider firing patterns.
 public interface SelfDefendable {
 
     double ANGEL_OFFSET_THETA = .1;
 
+    /// Returns the bullets fired this frame, or an empty stream when firing is unavailable.
+    ///
+    /// @return the fired bullets, or an empty stream when firing is unavailable
     Stream<? extends Bullet> shoot();
 
+    /// Creates a single forward bullet.
+    ///
+    /// @param playerPosition the firing origin in world coordinates
+    /// @param radius the distance from the firing origin
+    /// @param speed the movement speed per update
+    /// @param angle the direction in radians
+    /// @return a stream containing one bullet
     default Stream<Bullet> getSingleShoot(final Position playerPosition, final double radius, final double speed, final double angle) {
         return Stream.of(
                 new BulletLevel1(
@@ -29,6 +40,13 @@ public interface SelfDefendable {
         );
     }
 
+    /// Adds two narrowly angled bullets to the single-shot pattern.
+    ///
+    /// @param playerPosition the firing origin in world coordinates
+    /// @param radius the distance from the firing origin
+    /// @param speed the movement speed per update
+    /// @param angle the direction in radians
+    /// @return a stream containing the three-bullet pattern
     default Stream<Bullet> getSupperShoot(final Position playerPosition, final double radius, final double speed, final double angle) {
         return Stream.concat(
                 getSingleShoot(playerPosition, radius, speed, angle),
@@ -47,6 +65,13 @@ public interface SelfDefendable {
         );
     }
 
+    /// Adds two diagonal bullets to the preceding firing pattern.
+    ///
+    /// @param playerPosition the firing origin in world coordinates
+    /// @param radius the distance from the firing origin
+    /// @param speed the movement speed per update
+    /// @param angle the direction in radians
+    /// @return a stream containing the five-bullet pattern
     default Stream<Bullet> getSupperDuperShoot(final Position playerPosition, final double radius, final double speed, final double angle) {
         return Stream.concat(
                 getSupperShoot(playerPosition, radius, speed, angle),
@@ -65,6 +90,13 @@ public interface SelfDefendable {
         );
     }
 
+    /// Adds two bullets offset by 30 degrees to the preceding firing pattern.
+    ///
+    /// @param playerPosition the firing origin in world coordinates
+    /// @param radius the distance from the firing origin
+    /// @param speed the movement speed per update
+    /// @param angle the direction in radians
+    /// @return a stream containing the seven-bullet pattern
     default Stream<Bullet> getSupperDuper2Shoot(final Position playerPosition, final double radius, final double speed, final double angle) {
         return Stream.concat(
                 getSupperDuperShoot(playerPosition, radius, speed, angle),
@@ -83,6 +115,13 @@ public interface SelfDefendable {
         );
     }
 
+    /// Adds two sideways bullets at half speed to the preceding firing pattern.
+    ///
+    /// @param playerPosition the firing origin in world coordinates
+    /// @param radius the distance from the firing origin
+    /// @param speed the movement speed per update
+    /// @param angle the direction in radians
+    /// @return a stream containing the nine-bullet pattern
     default Stream<Bullet> getSupperDuper3Shoot(final Position playerPosition, final double radius, final double speed, final double angle) {
         return Stream.concat(
                 getSupperDuper2Shoot(playerPosition, radius, speed, angle),
@@ -101,6 +140,13 @@ public interface SelfDefendable {
         );
     }
 
+    /// Adds a rear-facing bullet at half speed to the preceding firing pattern.
+    ///
+    /// @param playerPosition the firing origin in world coordinates
+    /// @param radius the distance from the firing origin
+    /// @param speed the movement speed per update
+    /// @param angle the direction in radians
+    /// @return a stream containing the ten-bullet pattern
     default Stream<Bullet> getSupperDuper4Shoot(final Position playerPosition, final double radius, final double speed, final double angle) {
         return Stream.concat(
                 getSupperDuper3Shoot(playerPosition, radius, speed, angle),

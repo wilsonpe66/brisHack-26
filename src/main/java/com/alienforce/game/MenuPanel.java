@@ -19,12 +19,16 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
+/// Displays the main menu and game controls.
 public class MenuPanel extends JPanel {
 
     //private static final Image SPACE_BACKGROUND = AssetManager.getImage(ImageKey.SPACE_BACKGROUND).get();
     private static final Image BOSS_ALIEN = getImage(ImageKey.ALIEN_BOSS_5).get();
     private final Lazy<Background> backGround = Lazy.of(Background::new);
 
+    /// Creates a `MenuPanel` with the supplied configuration.
+    ///
+    /// @param game the application or drawing context
     public MenuPanel(final Game game) {
         setPreferredSize(new Dimension(Constants.WIDTH, Constants.HEIGHT));
         setBackground(Color.BLACK);
@@ -82,6 +86,9 @@ public class MenuPanel extends JPanel {
         SoundManager.play(SoundLoopKey.MENU_MUSIC);
     }
 
+    /// Paints this component using the current display state.
+    ///
+    /// @param graphics the graphics context to draw into
     @Override
     protected void paintComponent(final Graphics graphics) {
         super.paintComponent(graphics);

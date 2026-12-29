@@ -27,6 +27,7 @@ import java.util.Random;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 
+/// Runs the game timer and renders the active world and status indicators.
 public class GamePanel extends JPanel implements ActionListener {
 
     private static final ColorTransition colorTransition = new ColorTransition(List.of(
@@ -42,6 +43,10 @@ public class GamePanel extends JPanel implements ActionListener {
     private final LeaderboardStore leaderBoardStore;
     WorldState worldState;
 
+    /// Creates a `GamePanel` with the supplied configuration.
+    ///
+    /// @param game the application or drawing context
+    /// @param leaderBoardStore the persistent player and score store
     public GamePanel(final Game game, final LeaderboardStore leaderBoardStore) {
         this.game = game;
         inputHandler = new InputHandler(game);
@@ -63,12 +68,15 @@ public class GamePanel extends JPanel implements ActionListener {
 
     /// Builds an AffineTransform to position, rotate, and scale a sprite. Transforms are applied in reverse order (last added = first applied):
     ///
-    /// - translate(-w/2, -h/2) — shift so the sprite's centre is at the origin
-    /// - scale — resize the sprite
-    /// - rotate — rotate around the origin (the object's centre)
+    /// 1. `translate(-w / 2, -h / 2)` shifts the sprite center to the origin.
+    /// 2. `scale` resizes the sprite.
+    /// 3. `rotate` turns the sprite around its center, adding 270 degrees to align its default direction.
+    /// 4. `translate(cx, cy)` moves the origin to the object's world position.
     ///
-    /// +270° corrects for sprites that face right by default to face up at angle 0
-    ///      * 4. translate(cx, cy) — move the origin to the object's world position
+    /// @param object the object
+    /// @param w the sprite width in pixels
+    /// @param h the sprite height in pixels
+    /// @return the transform from sprite coordinates to world coordinates
     public static AffineTransform getAffineTransform(final GameObject object, int w, int h) {
         final Position position = object.getPosition();
         final double cx = position.x();
@@ -82,6 +90,10 @@ public class GamePanel extends JPanel implements ActionListener {
         return transform;
     }
 
+    /// Draws the player health indicator.
+    ///
+    /// @param graphics the graphics context to draw into
+    /// @param player the player associated with this operation
     private static void drawHealthBar(final Graphics graphics, final Player player) {
         graphics.setColor(Color.RED);
         final int X_RIGHT_MARGIN = 10;
@@ -95,6 +107,10 @@ public class GamePanel extends JPanel implements ActionListener {
         graphics.drawRect(startX, 20, 2 * MAX_HEALTH, 10);
     }
 
+    /// Draws continuous-fire stamina and its cooldown indicator.
+    ///
+    /// @param graphics the graphics context to draw into
+    /// @param player the player associated with this operation
     private static void drawStaminaBar(final Graphics graphics, final Player player) {
         graphics.setColor(player.isContinuousFireCoolingDown() ? Color.DARK_GRAY : Color.CYAN);
         final int X_RIGHT_MARGIN = 10;
@@ -116,6 +132,9 @@ public class GamePanel extends JPanel implements ActionListener {
         }
     }
 
+    /// Draws the pause indicator with its animated color.
+    ///
+    /// @param graphics the graphics context to draw into
     private static void showPauseAction(final Graphics graphics) {
         graphics.setFont(CustomFonts.TITLE);
         pauseTime += .02;
@@ -129,25 +148,21 @@ public class GamePanel extends JPanel implements ActionListener {
         graphics.drawString("PAUSED", Constants.WIDTH / 2 - 400, (Constants.HEIGHT + CustomFonts.TITLE.getSize()) / 2);
     }
 
-    /**
-     * Start the game loop and asteroid spawning. Called when switching to game from menu.
-     */
+    /// Start the game loop and asteroid spawning. Called when switching to game from menu.
     public void startGame() {
         if (!gameTimer.isRunning()) {
             gameTimer.start();
         }
     }
 
-    /**
-     * Stop the game loop. Called when player dies.
-     */
+    /// Stop the game loop. Called when player dies.
     public void stopGame() {
         gameTimer.stop();
     }
 
-    /**
-     * Reset world state for a new game.
-     */
+    /// Reset world state for a new game.
+    ///
+    /// @param difficulty the game difficulty
     public void reset(final Difficulty difficulty) {
         inputHandler.clearAllKeys(); // keys held during game over never got keyReleased (panel lost focus)
         SoundManager.stop(SoundLoopKey.THRUSTER);
@@ -155,6 +170,9 @@ public class GamePanel extends JPanel implements ActionListener {
     }
 
     // called every frame
+    /// Handles the action event.
+    ///
+    /// @param event the event
     @Override
     public void actionPerformed(final ActionEvent event) {
         worldState.updateState();
@@ -168,6 +186,9 @@ public class GamePanel extends JPanel implements ActionListener {
 
     // paintComponent is called by Swing whenever the panel needs to be redrawn (e.game. after repaint()).
     // Always call super.paintComponent(game) first to clear the previous frame.
+    /// Paints this component using the current display state.
+    ///
+    /// @param game the application or drawing context
     @Override
     protected void paintComponent(final Graphics game) {
         super.paintComponent(game);
@@ -180,12 +201,19 @@ public class GamePanel extends JPanel implements ActionListener {
         viewPort.draw(game, getWidth(), getHeight());
     }
 
+    /// Draws the background in the supplied viewport.
+    ///
+    /// @param graphics the graphics context to draw into
+    /// @param viewPortData the viewport dimensions and scale
     private void drawBackground(final Graphics graphics, final ViewPortData viewPortData) {
         backGround.get()
             .ifPresent(background -> background.drawBackground(graphics, viewPortData));
         graphics.setColor(Color.WHITE);
     }
 
+    /// Draws the score, level, health, and firing status.
+    ///
+    /// @param graphics the graphics context to draw into
     private void drawHud(final Graphics graphics) {
         graphics.setColor(Color.WHITE);
         graphics.setFont(CustomFonts.PLAIN_24);
@@ -220,6 +248,9 @@ public class GamePanel extends JPanel implements ActionListener {
         }
     }
 
+    /// Draws game objects, explosions, and the pause overlay.
+    ///
+    /// @param graphics the graphics context to draw into
     private void drawObjects(final Graphics graphics) {
         final Graphics2D g2d = (Graphics2D) graphics;
 

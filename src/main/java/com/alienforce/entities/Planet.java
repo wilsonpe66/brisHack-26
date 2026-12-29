@@ -15,6 +15,7 @@ import java.util.stream.Stream;
 import lombok.Getter;
 
 
+/// Represents an animated background planet.
 public class Planet extends GameObject {
 
     private static final Random random = new SecureRandom();
@@ -34,6 +35,11 @@ public class Planet extends GameObject {
     private final Image sprite;
     double theta = 0;
 
+    /// Creates a `Planet` with the supplied configuration.
+    ///
+    /// @param position the world position
+    /// @param velocity the movement vector
+    /// @param color the color
     public Planet(final Position position, final Velocity velocity, final Color color) {
         this.color = color;
         setPosition(position);
@@ -48,20 +54,30 @@ public class Planet extends GameObject {
         sprite = sprites.get(random.nextInt(size));
     }
 
+    /// Returns the current object radius.
+    ///
+    /// @return the current object radius
     @Override
     public final double getRadius() {
         return super.getRadius() * (.75 + Math.abs(Math.sin(theta)) + .25);
     }
 
+    /// Returns the image used to draw this object, or `null` if no sprite is available.
+    ///
+    /// @return the image used to draw this object, or `null` if no sprite is available
     @Override
     public Image getSprite() {
         return sprite;
     }
 
+    /// Handles a collision with another object.
+    ///
+    /// @param collidable the other object in the collision
     @Override
     public void collide(final Collidable collidable) {
     }
 
+    /// Advances this object by one update tick.
     @Override
     public void update() {
         theta += .001;

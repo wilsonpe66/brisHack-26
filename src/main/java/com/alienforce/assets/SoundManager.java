@@ -8,18 +8,17 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
+/// Controls sound effects, requested loops, muting, and paused playback.
 public class SoundManager {
 
-    /**
-     * Looping clips by soundKey – can be stopped later with stop(soundKey).
-     */
+    /// Looping clips by soundKey – can be stopped later with stop(soundKey).
     private static final Map<SoundLoopKey, SuperClip> loopingClips = new HashMap<>();
     private static final Set<SoundLoopKey> requestedLoops = EnumSet.noneOf(SoundLoopKey.class);
     private static boolean paused = false;
 
-    /// Play a one-shot sound (e.g. shoot). Creates a new Clip each time so overlapping sounds (e.g. rapid shooting) play simultaneously.
+    /// Plays a one-shot sound by rewinding its cached clip, unless sound is muted.
     ///
-    /// @param soundKey the soundKey of the resource to be looped.
+    /// @param soundKey the resource key of the sound effect
     public static void play(final SoundKey soundKey) {
         if (Settings.muted) {
             return;
@@ -48,6 +47,9 @@ public class SoundManager {
                 });
     }
 
+    /// Pauses or resumes requested loops while respecting the mute setting.
+    ///
+    /// @param isPaused whether looping playback should be paused
     public static synchronized void togglePauseLooping(final boolean isPaused) {
         paused = isPaused;
         if (paused || Settings.muted) {
@@ -61,6 +63,8 @@ public class SoundManager {
     }
 
     /// Stop a looping sound by soundLoopKey. Safe to call if not playing.
+    ///
+    /// @param soundLoopKey the sound loop key
     public static synchronized void stop(final SoundLoopKey soundLoopKey) {
         requestedLoops.remove(soundLoopKey);
         final SuperClip clip = loopingClips.remove(soundLoopKey);
@@ -70,6 +74,9 @@ public class SoundManager {
         }
     }
 
+    /// Stops playback of the requested sound.
+    ///
+    /// @param soundLoopKey the sound loop key
     public static void stop(final SoundEffectKey soundLoopKey) {
         AssetManager.getClip(soundLoopKey)
                 .ifPresent(SuperClip::stop);
@@ -83,6 +90,8 @@ public class SoundManager {
     }
 
     /// Set the muted state. When muting, all currently looping sounds are stopped but remembered. When unmuting, remembered loops are restarted.
+    ///
+    /// @param muted the muted
     public static synchronized void setMuted(final boolean muted) {
         Settings.muted = muted;
         if (muted) {
@@ -95,6 +104,7 @@ public class SoundManager {
         }
     }
 
+    /// Restarts the loops that are still requested.
     private static void resumeRequestedLoops() {
         requestedLoops.forEach(soundLoopKey -> AssetManager.getClip(soundLoopKey)
                 .ifPresent(clip -> {
@@ -103,6 +113,9 @@ public class SoundManager {
                 }));
     }
 
+    /// Starts continuous playback, rewinding a clip that has reached its end.
+    ///
+    /// @param clip the clip
     private static void startLoop(final SuperClip clip) {
         if (clip.isRunning()) {
             return;
@@ -116,6 +129,7 @@ public class SoundManager {
         clip.loop(Clip.LOOP_CONTINUOUSLY);
     }
 
+    /// Stops active looping clips while retaining the requested loops.
     private static void stopPlaybackOnly() {
         loopingClips.values().forEach(SuperClip::stop);
     }

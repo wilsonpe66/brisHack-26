@@ -24,6 +24,7 @@ import java.util.stream.Stream;
 import lombok.Getter;
 import lombok.Setter;
 
+/// Controls the player ship, movement, score, and firing stamina.
 public class Player extends GameObject implements Wrappable, SelfDefendable {
 
     private final static List<Image> sprites = Stream.of(
@@ -50,6 +51,11 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
     private int score;
 
     // CONSTRUCTOR:
+    /// Creates a `Player` with the supplied configuration.
+    ///
+    /// @param worldState the world containing the entity
+    /// @param position the world position
+    /// @param inputHandler the source of player input
     public Player(final WorldState worldState, final Position position, final InputHandler inputHandler) {
         this.worldState = worldState;
         this.inputHandler = inputHandler;
@@ -62,26 +68,45 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
         score = 0;
     }
 
+    /// Returns the ship image index for the supplied level.
+    ///
+    /// @param levelNumber the level number
+    /// @return the ship image index for the supplied level
     public static int getShipNumber(final int levelNumber) {
         return Math.clamp((int) (levelNumber / 2.8), 0, 5);
     }
 
+    /// Returns the selected player name.
+    ///
+    /// @return the selected player name
     public String name() {
         return worldState.getLeaderBoardStore().playerName();
     }
 
+    /// Adds the supplied amount to the player score.
+    ///
+    /// @param offset the offset
     public void incrementScore(final int offset) {
         score += offset;
     }
 
+    /// Returns the remaining continuous-fire stamina percentage.
+    ///
+    /// @return the remaining continuous-fire stamina percentage
     public int getStamina() {
         return (int) Math.round(100.0 * continuousFireRemainingNanos / MAX_CONTINUOUS_FIRE_NANOS);
     }
 
+    /// Reports whether continuous fire is cooling down.
+    ///
+    /// @return whether continuous fire is cooling down
     public boolean isContinuousFireCoolingDown() {
         return continuousFireCooldownEndsAtNanos > 0;
     }
 
+    /// Returns the remaining cooldown rounded up to whole seconds.
+    ///
+    /// @return the remaining cooldown rounded up to whole seconds
     public int getContinuousFireCooldownSeconds() {
         if (!isContinuousFireCoolingDown()) {
             return 0;
@@ -91,10 +116,11 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
         return (int) Math.ceil((double) remainingNanos / TimeUnit.SECONDS.toNanos(1));
     }
 
-    /**
-     * Updates the continuous-fire stamina and reports whether continuous fire may shoot this frame. Stamina drains and recharges in real time at the same
-     * one-second-per-second rate.
-     */
+    /// Updates the continuous-fire stamina and reports whether continuous fire may shoot this frame. Stamina drains and recharges in real time at the same
+    /// one-second-per-second rate.
+    ///
+    /// @param requested whether continuous fire is requested for this frame
+    /// @return `true` if continuous fire can shoot this frame
     public boolean updateContinuousFire(final boolean requested) {
         final long now = System.nanoTime();
         final long elapsed = Math.max(0, now - lastContinuousFireUpdateNanos);
@@ -130,14 +156,13 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
         return requested;
     }
 
-    /**
-     * Prevents paused wall-clock time from draining or recharging continuous-fire stamina.
-     */
+    /// Prevents paused wall-clock time from draining or recharging continuous-fire stamina.
     public void suspendContinuousFireTimer() {
         lastContinuousFireUpdateNanos = System.nanoTime();
         continuousFireWasActive = false;
     }
 
+    /// Advances this object by one update tick.
     @Override
     public void update() {
         // respond to input: thrust (W/Up) and rotation (A/D)
@@ -180,6 +205,9 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
         setRotationAngle(normalized);
     }
 
+    /// Returns the bullets fired this frame, or an empty stream when firing is unavailable.
+    ///
+    /// @return the fired bullets, or an empty stream when firing is unavailable
     @Override
     public Stream<Bullet> shoot() {
         final long currentTime = System.currentTimeMillis();
@@ -193,6 +221,9 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
         return shootIgnoreCoolDown();
     }
 
+    /// Creates the level-specific bullet pattern without checking the normal shot cooldown.
+    ///
+    /// @return the bullets for the current level firing pattern
     public Stream<Bullet> shootIgnoreCoolDown() {
         final double angle = getRotationAngle(); // radians
         final GameLevel gameLevel = worldState.gameLevel();
@@ -212,11 +243,17 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
         };
     }
 
+    /// Returns the image used to draw this object, or `null` if no sprite is available.
+    ///
+    /// @return the image used to draw this object, or `null` if no sprite is available
     @Override
     public Image getSprite() {
         return sprites.get(getShipNumber(worldState.gameLevel().levelNumber()));
     }
 
+    /// Handles a collision with another object.
+    ///
+    /// @param collidable the other object in the collision
     @Override
     public void collide(final Collidable collidable) {
         SoundManager.play(SoundEffectKey.TAKING_ON_DAMAGE);

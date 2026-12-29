@@ -35,6 +35,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import lombok.Getter;
 
+/// Maintains game entities, input, spawning, collisions, and level progression.
 public class WorldState {
 
     @Getter
@@ -60,6 +61,11 @@ public class WorldState {
     private int lastLevel = 0;
     private boolean isMuteTogglePressedState = false;
 
+    /// Creates a `WorldState` with the supplied configuration.
+    ///
+    /// @param inputHandler the source of player input
+    /// @param leaderboardStore the persistent player and score store
+    /// @param difficulty the game difficulty
     public WorldState(
         final InputHandler inputHandler,
         final LeaderboardStore leaderboardStore,
@@ -82,6 +88,7 @@ public class WorldState {
         this.leaderBoardStore = leaderboardStore;
     }
 
+    /// Initializes background planets and the explosion collection.
     private void creatBackGroundStars() {
         backgroundObjects = new HashSet<>();
         backgroundUpdatableObjects = new HashSet<>();
@@ -101,10 +108,14 @@ public class WorldState {
             });
     }
 
+    /// Returns the configuration for the current game level.
+    ///
+    /// @return the configuration for the current game level
     public GameLevel gameLevel() {
         return Constants.GAME_LEVELS.get(Math.clamp(level, 0, Constants.GAME_LEVELS.size()));
     }
 
+    /// Creates player bullets according to input, stamina, and cooldowns.
     private void handleShooting() {
         if (player.isDead()) {
             return;
@@ -125,6 +136,7 @@ public class WorldState {
             });
     }
 
+    /// Adds bullets fired by active aliens to the world.
     private void handleAlienShooting() {
         // Collect new bullets into a separate list first to avoid ConcurrentModificationException
         // (we can't add to 'objects' while iterating over it)
@@ -144,6 +156,7 @@ public class WorldState {
     }
     //pausedPressed
 
+    /// Spawns enemies using level settings and difficulty-adjusted delays.
     private void handleSpawning() {
         final GameLevel gameLevel = Constants.GAME_LEVELS.get(level);
 
@@ -162,11 +175,17 @@ public class WorldState {
         );
     }
 
+    /// Advances the active and background objects by one frame.
     private void updateAll() {
         backgroundUpdatableObjects.forEach(Updatable::update);
         updatableObjects.forEach(Updatable::update);
     }
 
+    /// Checks whether two distinct, non-null objects overlap.
+    ///
+    /// @param a the a
+    /// @param b the b
+    /// @return `true` if the objects overlap
     private boolean checkCollision(final GameObject a, final GameObject b) {
         if (a == b || a == null || b == null) {
             return false;
@@ -176,6 +195,7 @@ public class WorldState {
         return a.getPosition().minus(b.getPosition()).getSpeed() <= collisionDistance;
     }
 
+    /// Detects object collisions and dispatches collision responses.
     private void handleCollisions() {
         final List<GameObject> livingObjects = objects
             .stream()
@@ -199,6 +219,7 @@ public class WorldState {
             });
     }
 
+    /// Removes destroyed objects and applies scoring and explosion effects.
     private void removeDeadObjects() {
         // Count asteroids killed by player bullets this frame using a stream filter.
         // Only asteroids with killedByBullet=true contribute to score —
@@ -225,6 +246,7 @@ public class WorldState {
         updatableObjects.removeIf(obj -> obj instanceof GameObject go && go.isDead());
     }
 
+    /// Processes input and advances the world unless the game is paused.
     public void updateState() {
         if (inputHandler.isEscapePressed()) {
             player.die();
@@ -263,6 +285,7 @@ public class WorldState {
         levelUpdate();
     }
 
+    /// Updates the level from the score and applies level-up effects.
     private void levelUpdate() {
         if (player.isDead()) {
             return;
@@ -313,23 +336,37 @@ public class WorldState {
         }
     }
 
+    /// Pauses the game simulation.
     public void pause() {
         isPaused = true;
     }
 
+    /// Schedules entity creation using initial and repeat delays.
+    ///
+    /// @param <EntityType> the type of value or entity produced
     private class Generate<EntityType extends GameObject> {
 
         private final Spawner<EntityType> spawner;
         long lastSpawnTime = 0;
 
+        /// Creates a `Generate` with the supplied configuration.
+        ///
+        /// @param spawner the spawner
         private Generate(final Spawner<EntityType> spawner) {
             this.spawner = spawner;
         }
 
+        /// Spawns an entity when the initial and repeat delays have elapsed.
+        ///
+        /// @param spawnDelay the minimum interval between spawns in milliseconds
         final void generate(final long spawnDelay) {
             generate(0, spawnDelay);
         }
 
+        /// Spawns an entity when the initial and repeat delays have elapsed.
+        ///
+        /// @param spawnInitialDelay the delay after game start before spawning, in milliseconds
+        /// @param spawnDelay the minimum interval between spawns in milliseconds
         final void generate(final long spawnInitialDelay, final long spawnDelay) {
             final long currentTime = System.currentTimeMillis();
             final long timeSinceStart = currentTime - gameStartTime;

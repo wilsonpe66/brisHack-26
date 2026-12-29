@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+/// Represents a tougher alien with a level-dependent firing pattern.
 public class BossAlien extends Alien {
 
     private final static List<Image> sprites = Stream.of(
@@ -25,9 +26,12 @@ public class BossAlien extends Alien {
         .map(Optional::get)
         .toList();
 
-    /**
-     * Spawn from side of screen with given position and initial velocity.
-     */
+    /// Spawn from side of screen with given position and initial velocity.
+    ///
+    /// @param gameLevel the current level configuration
+    /// @param position the world position
+    /// @param velocity the movement vector
+    /// @param player the player associated with this operation
     public BossAlien(final GameLevel gameLevel, final Position position, final Velocity velocity, final Player player) {
         super(gameLevel, position, velocity, player);
         final double ss = .65 + .8 * Math.random();
@@ -36,14 +40,17 @@ public class BossAlien extends Alien {
         setScale(.2 * ss);
     }
 
+    /// Returns the image used to draw this object, or `null` if no sprite is available.
+    ///
+    /// @return the image used to draw this object, or `null` if no sprite is available
     @Override
     public Image getSprite() {
         return sprites.get(Math.clamp((int) (gameLevel.levelNumber() * 0.294117647058823529412), 0, 4));
     }
 
-    /**
-     * Returns an AlienBullet aimed at the player, or null if on cooldown.
-     */
+    /// Returns bullets aimed at the player, or an empty stream while firing is unavailable.
+    ///
+    /// @return the fired bullets, or an empty stream when firing is unavailable
     public Stream<? extends Bullet> shoot() {
         if (shootCooldown > 0 || noShootTimer > 0 || player.isDead()) {
             return Stream.of();
@@ -67,6 +74,9 @@ public class BossAlien extends Alien {
         };
     }
 
+    /// Handles a collision with another object.
+    ///
+    /// @param collidable the other object in the collision
     @Override
     public void collide(final Collidable collidable) {
         final int health = getHealth();

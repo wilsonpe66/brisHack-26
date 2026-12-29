@@ -9,6 +9,7 @@ import com.alienforce.utils.Constants;
 import java.util.List;
 import java.util.Random;
 
+/// Spawns aliens outside a randomly chosen screen edge.
 public class AlienSpawner implements Spawner<Alien> {
 
     private static final Random random = new Random();
@@ -21,10 +22,18 @@ public class AlienSpawner implements Spawner<Alien> {
         player -> fromPosition(new Position(Constants.WIDTH + Constants.ASTEROID_OFFSET, random.nextDouble() * Constants.HEIGHT), player)  // right
     );
 
+    /// Creates a `AlienSpawner` with the supplied configuration.
+    ///
+    /// @param worldState the world containing the entity
     public AlienSpawner(WorldState worldState) {
         this.worldState = worldState;
     }
 
+    /// Creates an entity at the supplied position, aimed toward the player.
+    ///
+    /// @param position the world position
+    /// @param player the player associated with this operation
+    /// @return the new entity moving toward the player
     protected Alien fromPosition(final Position position, final Player player) {
         final double angle = player.getPosition().minus(position).getRotation();
         final double alienSpeed = worldState.gameLevel().alien().speed();
@@ -32,6 +41,9 @@ public class AlienSpawner implements Spawner<Alien> {
     }
 
     /// spawn an alien at a random side of the screen
+    ///
+    /// @param player the player associated with this operation
+    /// @return the newly created entity
     @Override
     public Alien spawn(final Player player) {
         return SIDES.get(random.nextInt(SIDES.size())).spawn(player);

@@ -17,6 +17,7 @@ import java.awt.Image;
 import java.util.Objects;
 import java.util.stream.Stream;
 
+/// Tracks the player and fires bullets using the current level settings.
 public class Alien extends GameObject implements Wrappable, SelfDefendable {
 
     private final static Image sprite = getImage(ImageKey.ALIEN).get();
@@ -24,22 +25,19 @@ public class Alien extends GameObject implements Wrappable, SelfDefendable {
     protected final GameLevel gameLevel;
 
     protected final Player player;
-    /**
-     * Frames until the alien can shoot again (slower than player).
-     */
+    /// Frames until the alien can shoot again (slower than player).
     protected int shootCooldown;
-    /**
-     * Grace period after spawning before the alien starts shooting. Gives the player a brief window to react to a new alien.
-     */
+    /// Grace period after spawning before the alien starts shooting. Gives the player a brief window to react to a new alien.
     protected int noShootTimer;
-    /**
-     * Frames until we next recalculate velocity direction towards the player. This makes alien movement "steppy" rather than perfectly smooth tracking.
-     */
+    /// Frames until we next recalculate velocity direction towards the player. This makes alien movement "steppy" rather than perfectly smooth tracking.
     protected int targetUpdateTimer;
 
-    /**
-     * Spawn from side of screen with given position and initial velocity.
-     */
+    /// Spawn from side of screen with given position and initial velocity.
+    ///
+    /// @param gameLevel the current level configuration
+    /// @param position the world position
+    /// @param velocity the movement vector
+    /// @param player the player associated with this operation
     public Alien(final GameLevel gameLevel, final Position position, final Velocity velocity, final Player player) {
         super();
         Objects.requireNonNull(gameLevel, "worldState can not be null");
@@ -61,9 +59,9 @@ public class Alien extends GameObject implements Wrappable, SelfDefendable {
         targetUpdateTimer = 0;
     }
 
-    /**
-     * Returns an AlienBullet aimed at the player, or null if on cooldown.
-     */
+    /// Returns bullets aimed at the player, or an empty stream while firing is unavailable.
+    ///
+    /// @return the fired bullets, or an empty stream when firing is unavailable
     @Override
     public Stream<? extends Bullet> shoot() {
         if (shootCooldown > 0 || noShootTimer > 0 || player.isDead()) {
@@ -82,6 +80,7 @@ public class Alien extends GameObject implements Wrappable, SelfDefendable {
         return getSingleShoot(playerPosition, getRadius(), shootConstants.bulletSpeed(), angle);
     }
 
+    /// Advances this object by one update tick.
     @Override
     public void update() {
         if (shootCooldown > 0) {
@@ -105,11 +104,17 @@ public class Alien extends GameObject implements Wrappable, SelfDefendable {
         wrapPosition();
     }
 
+    /// Returns the image used to draw this object, or `null` if no sprite is available.
+    ///
+    /// @return the image used to draw this object, or `null` if no sprite is available
     @Override
     public Image getSprite() {
         return sprite;
     }
 
+    /// Handles a collision with another object.
+    ///
+    /// @param collidable the other object in the collision
     @Override
     public void collide(final Collidable collidable) {
         switch (collidable) {

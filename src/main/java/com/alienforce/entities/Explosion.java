@@ -18,6 +18,7 @@ import java.util.Optional;
 import lombok.Getter;
 
 
+/// Animates the destruction of a game object.
 public class Explosion extends GameObject {
 
     private static final double THETA_FACTOR = 2 / 3.0;
@@ -46,6 +47,9 @@ public class Explosion extends GameObject {
     private Color color;
     private double theta = 0;
 
+    /// Creates a `Explosion` with the supplied configuration.
+    ///
+    /// @param gameObject the game object
     public Explosion(final GameObject gameObject) {
         deadObject = Objects.requireNonNull(gameObject);
         color = getColor(0);
@@ -62,6 +66,10 @@ public class Explosion extends GameObject {
         }
     }
 
+    /// Returns the drawing color for the current transition or object state.
+    ///
+    /// @param scale the interpolation or scaling factor
+    /// @return the drawing color for the current transition or object state
     private Color getColor(final double scale) {
         return Optional.ofNullable(deadObject)
             .map(Object::getClass)
@@ -70,26 +78,39 @@ public class Explosion extends GameObject {
             .orElse(Color.black);
     }
 
+    /// Returns the current sprite scale.
+    ///
+    /// @return the current sprite scale
     @Override
     public double getScale() {
         return super.getScale() * (SCALE_THETA_FACTOR * theta);
     }
 
+    /// Returns the current object radius.
+    ///
+    /// @return the current object radius
     @Override
     public double getRadius() {
         return super.getRadius() * (1 + theta * THETA_FACTOR);
     }
 
+    /// Returns the image used to draw this object, or `null` if no sprite is available.
+    ///
+    /// @return the image used to draw this object, or `null` if no sprite is available
     @Override
     public Image getSprite() {
         return sprites.get(deadObject.getClass());
     }
 
+    /// Handles a collision with another object.
+    ///
+    /// @param collidable the other object in the collision
     @Override
     public void collide(final Collidable collidable) {
 
     }
 
+    /// Advances this object by one update tick.
     @Override
     public void update() {
         // update position according to velocity:
@@ -105,6 +126,9 @@ public class Explosion extends GameObject {
         setRotationAngle(getRotationAngle() + angularVelocity);
     }
 
+    /// Draws the object at its current position, rotation, and scale.
+    ///
+    /// @param graphics the graphics context to draw into
     @Override
     public void repaint(final Graphics graphics) {
         final Graphics2D g2d = (Graphics2D) graphics;

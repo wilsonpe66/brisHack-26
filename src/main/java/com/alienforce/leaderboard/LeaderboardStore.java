@@ -41,6 +41,15 @@ public final class LeaderboardStore {
     private String playerName;
     private Difficulty difficulty;
 
+    /// Creates a `LeaderboardStore` with the supplied configuration.
+    ///
+    /// @param file the JSON storage path
+    /// @param playerNames the player names
+    /// @param leaderBoardByDifficulty the leader board by difficulty
+    /// @param playCounts the play counts
+    /// @param playerDifficulties the player difficulties
+    /// @param playerName the player name
+    /// @param difficulty the game difficulty
     private LeaderboardStore(
         final Path file,
         final List<String> playerNames,
@@ -59,6 +68,9 @@ public final class LeaderboardStore {
         this.leaderBoardByDifficulty = leaderBoardByDifficulty;
     }
 
+    /// Loads stored player data, or creates an empty store when the file is absent.
+    ///
+    /// @return the loaded or newly initialized store
     public static LeaderboardStore load() {
         final Path file = Path.of(
             System.getProperty("user.home", "."),
@@ -109,6 +121,10 @@ public final class LeaderboardStore {
         }
     }
 
+    /// Keeps at most ten scores, ordered by descending score and then date.
+    ///
+    /// @param scores the scores
+    /// @return keeps at most ten scores, ordered by descending score and then date
     private static List<PlayerScore> retainRecentScores(final List<PlayerScore> scores) {
         return scores
             .stream()
@@ -117,6 +133,10 @@ public final class LeaderboardStore {
             .toList();
     }
 
+    /// Trims valid player names and removes case-insensitive duplicates.
+    ///
+    /// @param names the player names
+    /// @return the valid, trimmed, unique names
     private static List<String> normalizeNames(final List<String> names) {
         final List<String> normalized = new ArrayList<>();
         if (names != null) {
@@ -129,6 +149,11 @@ public final class LeaderboardStore {
         return normalized;
     }
 
+    /// Matches stored play counts to player names and clamps counts to zero or greater.
+    ///
+    /// @param names the player names
+    /// @param storedCounts the stored counts
+    /// @return the normalized play counts keyed by stored player name
     private static Map<String, Integer> normalizePlayCounts(final List<String> names, final Map<String, Integer> storedCounts) {
         final Map<String, Integer> normalized = new LinkedHashMap<>();
         names.forEach(name -> {
@@ -144,6 +169,10 @@ public final class LeaderboardStore {
         return normalized;
     }
 
+    /// Supplies an empty leaderboard for each missing difficulty.
+    ///
+    /// @param storedLeaderBoards the stored leader boards
+    /// @return a leaderboard for every difficulty
     private static Map<Difficulty, LeaderBoard> normalizeLeaderBoards(
         final Map<Difficulty, LeaderBoard> storedLeaderBoards
     ) {
@@ -155,6 +184,12 @@ public final class LeaderboardStore {
         return normalized;
     }
 
+    /// Matches player difficulties by name and supplies missing defaults.
+    ///
+    /// @param names the player names
+    /// @param storedDifficulties the stored difficulties
+    /// @param fallback the fallback
+    /// @return the difficulty for every stored player
     private static Map<String, Difficulty> normalizePlayerDifficulties(
         final List<String> names,
         final Map<String, Difficulty> storedDifficulties,
@@ -174,14 +209,28 @@ public final class LeaderboardStore {
         return normalized;
     }
 
+    /// Checks that a name is nonblank and at most 50 characters after trimming.
+    ///
+    /// @param name the player name
+    /// @return `true` if the name meets the length and content requirements
     private static boolean isValidName(final String name) {
         return name != null && !name.isBlank() && name.trim().length() <= 50;
     }
 
+    /// Checks for a case-insensitive match to a trimmed candidate name.
+    ///
+    /// @param names the player names
+    /// @param candidate the candidate player name to match
+    /// @return `true` if a matching name exists
     private static boolean containsName(final List<String> names, final String candidate) {
         return candidate != null && names.stream().anyMatch(name -> name.equalsIgnoreCase(candidate.trim()));
     }
 
+    /// Returns the stored spelling of a matching name, or `null` when absent.
+    ///
+    /// @param names the player names
+    /// @param candidate the candidate player name to match
+    /// @return the stored spelling of a matching name, or `null` when absent
     private static String findName(final List<String> names, final String candidate) {
         if (candidate == null) {
             return null;
@@ -193,22 +242,39 @@ public final class LeaderboardStore {
             .orElse(null);
     }
 
+    /// Returns the leaderboard for the requested or currently selected difficulty.
+    ///
+    /// @return the leaderboard for the requested or currently selected difficulty
     public LeaderBoard leaderBoard() {
         return leaderBoard(difficulty);
     }
 
+    /// Returns the leaderboard for the requested or currently selected difficulty.
+    ///
+    /// @param difficulty the game difficulty
+    /// @return the leaderboard for the requested or currently selected difficulty
     public LeaderBoard leaderBoard(final Difficulty difficulty) {
         return leaderBoardByDifficulty.get(difficulty);
     }
 
+    /// Returns the selected player name, or `null` when none is selected.
+    ///
+    /// @return the selected player name, or `null` when none is selected
     public String playerName() {
         return playerName;
     }
 
+    /// Returns an immutable copy of the stored player names.
+    ///
+    /// @return an immutable copy of the stored player names
     public List<String> playerNames() {
         return List.copyOf(playerNames);
     }
 
+    /// Returns the player play count, matching the name without regard to case.
+    ///
+    /// @param name the player name
+    /// @return the player play count, matching the name without regard to case
     public int playCount(final String name) {
         return playCounts.entrySet().stream()
             .filter(entry -> entry.getKey().equalsIgnoreCase(name))
@@ -217,10 +283,17 @@ public final class LeaderboardStore {
             .orElse(0);
     }
 
+    /// Returns the selected difficulty or the named player difficulty.
+    ///
+    /// @return the selected difficulty or the named player difficulty
     public Difficulty difficulty() {
         return difficulty;
     }
 
+    /// Returns the selected difficulty or the named player difficulty.
+    ///
+    /// @param name the player name
+    /// @return the selected difficulty or the named player difficulty
     public Difficulty difficulty(final String name) {
         final String storedName = findName(playerNames, name);
         return storedName == null
@@ -228,10 +301,17 @@ public final class LeaderboardStore {
             : playerDifficulties.getOrDefault(storedName, Difficulty.NORMAL);
     }
 
+    /// Stores the selected difficulty for an existing player and saves the data.
+    ///
+    /// @param difficulty the game difficulty
     public void setDifficulty(final Difficulty difficulty) {
         setDifficulty(playerName, difficulty);
     }
 
+    /// Stores the selected difficulty for an existing player and saves the data.
+    ///
+    /// @param name the player name
+    /// @param difficulty the game difficulty
     public void setDifficulty(final String name, final Difficulty difficulty) {
         final String storedName = findName(playerNames, name);
         if (storedName == null) {
@@ -242,6 +322,9 @@ public final class LeaderboardStore {
         save();
     }
 
+    /// Increments the play count for an existing player and saves the data.
+    ///
+    /// @param name the player name
     public void recordPlay(final String name) {
         final String storedName = findName(playerNames, name);
         if (storedName == null) {
@@ -251,6 +334,10 @@ public final class LeaderboardStore {
         save();
     }
 
+    /// Adds a valid, unique player name and initializes its stored preferences.
+    ///
+    /// @param name the player name
+    /// @return `true` if the name was valid and added
     public boolean addPlayerName(final String name) {
         if (!isValidName(name) || containsName(playerNames, name)) {
             return false;
@@ -262,6 +349,10 @@ public final class LeaderboardStore {
         return true;
     }
 
+    /// Selects a stored player and updates the active player name.
+    ///
+    /// @param name the player name
+    /// @return `true` if the stored player was selected
     public boolean selectPlayerName(final String name) {
         final String storedName = findName(playerNames, name);
         if (storedName == null) {
@@ -273,11 +364,15 @@ public final class LeaderboardStore {
         return true;
     }
 
+    /// Adds a completed score and updates the personal best when improved.
+    ///
+    /// @param playerScore the completed game score
     public void addPlayerScore(final PlayerScore playerScore) {
         leaderBoardByDifficulty.get(difficulty).addPlayerScore(playerScore);
         save();
     }
 
+    /// Writes the player data as JSON when a player is selected.
     private void save() {
         if (Objects.isNull(playerName)) {
             return;
@@ -295,6 +390,22 @@ public final class LeaderboardStore {
         }
     }
 
+    /// Creates a `StoredLeaderboard` with the supplied configuration.
+    ///
+    /// @param playerName the player name
+    /// @param playerNames the player names
+    /// @param leaderBoardByDifficulty the leader board by difficulty
+    /// @param playCounts the play counts
+    /// @param playerDifficulties the player difficulties
+    /// @param difficulty the game difficulty
+    /// Defines the JSON representation of player and leaderboard data.
+    ///
+    /// @param playerName the player name
+    /// @param playerNames the player names
+    /// @param leaderBoardByDifficulty the leader board by difficulty
+    /// @param playCounts the play counts
+    /// @param playerDifficulties the player difficulties
+    /// @param difficulty the game difficulty
     @JsonInclude(JsonInclude.Include.ALWAYS)
     private record StoredLeaderboard(
         String playerName,

@@ -9,6 +9,7 @@ import java.util.function.Consumer;
 import lombok.Getter;
 import net.java.games.input.Event;
 
+/// Tracks keyboard and gamepad actions for the game.
 public class InputHandler implements KeyListener {
 
     // Double-brace initializer: creates an anonymous HashMap subclass and immediately
@@ -36,6 +37,9 @@ public class InputHandler implements KeyListener {
     @Getter
     private boolean pausedPressed;
 
+    /// Creates a `InputHandler` with the supplied configuration.
+    ///
+    /// @param game the application or drawing context
     public InputHandler(final Game game) {
         this.game = game;
         keyMap = new HashMap<>() {{
@@ -57,6 +61,9 @@ public class InputHandler implements KeyListener {
         }};
     }
 
+    /// Updates input state in response to a gamepad event.
+    ///
+    /// @param event the event
     private void gamePadEventHandler(final Event event) {
         final float value = event.getValue();
 //        System.out.println(event);
@@ -125,16 +132,23 @@ public class InputHandler implements KeyListener {
         }
     }
 
+    /// Polls the gamepad and dispatches its pending events.
     public void updateGamePad() {
         gamePadManager.update();
     }
 
     // keyTyped is for character input (e.g. typing text). Not used here — we only care about
     // key press/release for continuous movement, which is handled by keyPressed/keyReleased.
+    /// Receives typed key events without changing the pressed-key state.
+    ///
+    /// @param event the event
     @Override
     public void keyTyped(final KeyEvent event) {
     }
 
+    /// Marks the action associated with the pressed key as active.
+    ///
+    /// @param event the event
     @Override
     public void keyPressed(final KeyEvent event) {
         final Consumer<Boolean> action = keyMap.get(event.getKeyCode());
@@ -143,6 +157,9 @@ public class InputHandler implements KeyListener {
         }
     }
 
+    /// Marks the action associated with the released key as inactive.
+    ///
+    /// @param event the event
     @Override
     public void keyReleased(final KeyEvent event) {
         final Consumer<Boolean> action = keyMap.get(event.getKeyCode());
@@ -151,9 +168,7 @@ public class InputHandler implements KeyListener {
         }
     }
 
-    /**
-     * Clear all key states. Call when restarting so keys held during game over don't carry over.
-     */
+    /// Clear all key states. Call when restarting so keys held during game over don't carry over.
     public void clearAllKeys() {
         escapePressed = false;
         muteTogglePressed = false;

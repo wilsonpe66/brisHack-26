@@ -16,6 +16,7 @@ import lombok.Getter;
 
 import static com.alienforce.assets.AssetManager.getImage;
 
+/// Represents a rotating asteroid with bullet-based scoring.
 public class Asteroid extends GameObject {
 
     private static final double PI2 = Math.PI * 2;
@@ -31,15 +32,17 @@ public class Asteroid extends GameObject {
         .toList();
 
     private final Image sprite;
-    /**
-     * True only when this asteroid was destroyed by a bullet (used for scoring).
-     */
+    /// True only when this asteroid was destroyed by a bullet (used for scoring).
     private boolean killedByBullet;
     private final int spriteIndex;
     @Getter
     private final double angularVelocity;
 
     // CONSTRUCTOR:
+    /// Creates a `Asteroid` with the supplied configuration.
+    ///
+    /// @param position the world position
+    /// @param velocity the movement vector
     public Asteroid(final Position position, final Velocity velocity) {
         spriteIndex = random.nextInt(sprites.size());
         sprite = sprites.get(spriteIndex);
@@ -59,11 +62,15 @@ public class Asteroid extends GameObject {
         }
     }
 
+    /// Returns the image used to draw this object, or `null` if no sprite is available.
+    ///
+    /// @return the image used to draw this object, or `null` if no sprite is available
     @Override
     public Image getSprite() {
         return sprite;
     }
 
+    /// Advances this object by one update tick.
     @Override
     public void update() {
         // update position according to velocity:
@@ -82,6 +89,9 @@ public class Asteroid extends GameObject {
         }
     }
 
+    /// Advances the rotation angle and wraps it around a full turn.
+    ///
+    /// @return advances the rotation angle and wraps it around a full turn
     private double getNextAngle() {
         final double nextAngle = getRotationAngle() + angularVelocity;
         if (nextAngle > PI2) {
@@ -90,6 +100,9 @@ public class Asteroid extends GameObject {
         return nextAngle;
     }
 
+    /// Handles a collision with another object.
+    ///
+    /// @param collidable the other object in the collision
     @Override
     public void collide(final Collidable collidable) {
         switch (collidable) {
@@ -100,6 +113,9 @@ public class Asteroid extends GameObject {
         }
     }
 
+    /// Reports whether a bullet destroyed the asteroid for scoring purposes.
+    ///
+    /// @return whether a bullet destroyed the asteroid for scoring purposes
     public boolean wasKilledByBullet() {
         return killedByBullet;
     }

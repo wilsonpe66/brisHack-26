@@ -6,11 +6,21 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import lombok.Builder;
 
+/// Draws game content in a scaled logical viewport.
 @FunctionalInterface
 public interface ViewPort {
 
+    /// Draws content using the transformed viewport graphics.
+    ///
+    /// @param graphics the graphics context to draw into
+    /// @param viewPortData the viewport dimensions and scale
     void drawPrivate(final Graphics graphics, final ViewPortData viewPortData);
 
+    /// Draws a centered viewport scaled to fit the window while preserving its aspect ratio.
+    ///
+    /// @param graphics the graphics context to draw into
+    /// @param windowWidth the window width
+    /// @param windowHeight the window height
     default void draw(final Graphics graphics, int windowWidth, int windowHeight) {
         final Graphics2D viewport = (Graphics2D) graphics.create();
         try {
@@ -48,6 +58,20 @@ public interface ViewPort {
         }
     }
 
+    /// Creates a `ViewPortData` with the supplied configuration.
+    ///
+    /// @param viewPortWidth the view port width
+    /// @param viewPortHeight the view port height
+    /// @param windowWidth the window width
+    /// @param windowHeight the window height
+    /// @param scale the interpolation or scaling factor
+    /// Describes the viewport dimensions, window dimensions, and scale.
+    ///
+    /// @param viewPortWidth the view port width
+    /// @param viewPortHeight the view port height
+    /// @param windowWidth the window width
+    /// @param windowHeight the window height
+    /// @param scale the interpolation or scaling factor
     @Builder(toBuilder = true)
     record ViewPortData(
         int viewPortWidth,

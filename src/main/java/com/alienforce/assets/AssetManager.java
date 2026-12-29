@@ -19,14 +19,23 @@ import javax.sound.sampled.FloatControl.Type;
 import javax.sound.sampled.UnsupportedAudioFileException;
 import javax.swing.ImageIcon;
 
+/// Loads images and audio resources and caches reusable clips.
 public class AssetManager {
 
     private static final Map<String, SuperClip> clips = new ConcurrentHashMap<>();
 
+    /// Resolves a resource relative to the asset directory.
+    ///
+    /// @param path the path
+    /// @return the resource URL, or an empty optional if absent
     public static Optional<URL> getResource(final String path) {
         return Optional.of(path).map(AssetManager.class::getResource);
     }
 
+    /// Loads the image identified by the asset key when available.
+    ///
+    /// @param imageKey the image key
+    /// @return the loaded image, or an empty optional if absent
     public static Optional<Image> getImage(final ImageKey imageKey) {
         return getResource("images/" + imageKey.resourceId())
             .map(Toolkit.getDefaultToolkit()::getImage);
@@ -93,6 +102,10 @@ public class AssetManager {
         return new ImageIcon(resized);
     }
 
+    /// Loads a new audio clip and applies the configured volume without caching it.
+    ///
+    /// @param soundKey the sound key
+    /// @return the loaded clip, or an empty optional if loading fails
     private static Optional<SuperClip> getClipNoCache(final SoundKey soundKey) {
         System.out.printf("Loading %s%n", soundKey);
         return getAudioInputStream(soundKey.resourceId())
@@ -113,6 +126,10 @@ public class AssetManager {
             });
     }
 
+    /// Returns a cached audio clip, loading and caching it on first access.
+    ///
+    /// @param soundKey the sound key
+    /// @return the cached or newly loaded clip, or an empty optional if unavailable
     public static Optional<SuperClip> getClip(final SoundKey soundKey) {
         final var aClip = new AtomicReference<>(clips.get(soundKey.resourceId()));
         if (aClip.get() == null) {
@@ -125,6 +142,10 @@ public class AssetManager {
         return Optional.ofNullable(aClip.get());
     }
 
+    /// Opens an audio resource, returning an empty optional if loading fails.
+    ///
+    /// @param path the path
+    /// @return the audio stream, or an empty optional if unavailable
     public static Optional<AudioInputStream> getAudioInputStream(final String path) {
         return getResource("sounds/" + path)
             .map(url -> {

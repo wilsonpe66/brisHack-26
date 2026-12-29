@@ -8,6 +8,7 @@ import com.alienforce.utils.Constants;
 import java.util.List;
 import java.util.Random;
 
+/// Spawns asteroids outside the screen, moving toward the player.
 public class AsteroidSpawner implements Spawner<Asteroid> {
 
     private static final Random random = new Random();
@@ -20,6 +21,11 @@ public class AsteroidSpawner implements Spawner<Asteroid> {
         player -> fromPosition(new Position(Constants.WIDTH + Constants.ASTEROID_OFFSET, random.nextDouble() * Constants.HEIGHT), player)  // right
     );
 
+    /// Creates an entity at the supplied position, aimed toward the player.
+    ///
+    /// @param position the world position
+    /// @param player the player associated with this operation
+    /// @return the new entity moving toward the player
     private static Asteroid fromPosition(final Position position, final Player player) {
         // atan2(dy, dx) returns the angle in radians from spawn point to player position
         final double angle = player.getPosition().minus(position).getRotation();
@@ -29,6 +35,10 @@ public class AsteroidSpawner implements Spawner<Asteroid> {
     }
 
     // spawn an asteroid at a random side of the screen
+    /// Spawns an entity from a randomly selected screen edge.
+    ///
+    /// @param player the player associated with this operation
+    /// @return the newly created entity
     @Override
     public Asteroid spawn(final Player player) {
         return SIDES.get(random.nextInt(SIDES.size())).spawn(player);

@@ -1,5 +1,6 @@
 package com.alienforce.assets;
 
+/// Identifies the bundled image resources.
 public enum ImageKey implements AssetKey {
     ICON_16("icon/16.png"),
     ICON_32("icon/32.png"),
@@ -40,10 +41,16 @@ public enum ImageKey implements AssetKey {
 
     final String resourceId;
 
+    /// Creates a `ImageKey` with the supplied configuration.
+    ///
+    /// @param resourceId the resource id
     ImageKey(final String resourceId) {
         this.resourceId = resourceId;
     }
 
+    /// Returns the classpath resource identifier.
+    ///
+    /// @return the classpath resource identifier
     @Override
     public String resourceId() {
         return resourceId;

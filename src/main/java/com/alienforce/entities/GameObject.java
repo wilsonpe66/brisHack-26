@@ -15,6 +15,7 @@ import lombok.ToString;
 
 import java.awt.Image;
 
+/// Stores shared entity state and supplies default rendering and health behavior.
 @Setter
 @Getter
 @ToString
@@ -28,24 +29,40 @@ public abstract class GameObject implements Updatable, Collidable {
     private int health;
     private double scale = 1.0;
 
+    /// Reports whether health is greater than zero.
+    ///
+    /// @return whether health is greater than zero
     public final boolean isAlive() {
         return health > 0;
     }
 
+    /// Reports whether the object has no remaining health.
+    ///
+    /// @return whether the object has no remaining health
     public final boolean isDead() {
         return !isAlive();
     }
 
+    /// Marks the object as dead by setting its health to zero.
     public void die() {
         health = 0;
     }
 
+    /// Returns the image used to draw this object, or `null` if no sprite is available.
+    ///
+    /// @return the image used to draw this object, or `null` if no sprite is available
     public abstract Image getSprite();
 
+    /// Returns the drawing color for the current transition or object state.
+    ///
+    /// @return the drawing color for the current transition or object state
     public Color getColor() {
         return Color.WHITE;
     }
 
+    /// Draws the object at its current position, rotation, and scale.
+    ///
+    /// @param graphics the graphics context to draw into
     public void repaint(final Graphics graphics) {
         final Graphics2D g2d = (Graphics2D) graphics;
         Optional

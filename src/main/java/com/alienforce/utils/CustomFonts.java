@@ -2,6 +2,7 @@ package com.alienforce.utils;
 
 import java.awt.Font;
 
+/// Provides shared fonts for game interface components.
 public class CustomFonts {
 
     public static final Font TITLE = new Font("Arial", Font.BOLD, 202);

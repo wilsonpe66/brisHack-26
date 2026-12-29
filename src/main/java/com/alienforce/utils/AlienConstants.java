@@ -9,6 +9,8 @@ import lombok.Builder;
 /// @param spawnInitialDelay    Wait time after game start before first alien appears
 /// @param targetUpdateInterval Frames between alien velocity re-aims towards player
 /// @author Peter Wilson
+///
+/// @param shootConstants the shoot constants
 @Builder(toBuilder = true)
 public record AlienConstants(
         ShootConstants shootConstants,

@@ -7,15 +7,20 @@ import net.java.games.input.Event;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
+/// Polls a gamepad and forwards controller events to a consumer.
 public class GamePadManager {
     private final Consumer<Event> consumer;
     private Controller controller;
 
+    /// Creates a `GamePadManager` with the supplied configuration.
+    ///
+    /// @param consumer the consumer
     public GamePadManager(final Consumer<Event> consumer) {
         this.consumer = consumer;
         initialize();
     }
 
+    /// Selects the first available gamepad controller.
     private void initialize() {
         controller = Stream.of(ControllerEnvironment.getDefaultEnvironment().getControllers())
                 .filter(controllerLocal -> controllerLocal.getType() == Controller.Type.GAMEPAD)
@@ -23,6 +28,7 @@ public class GamePadManager {
                 .orElse(null);
     }
 
+    /// Advances this object by one update tick.
     public void update() {
         if (controller == null) {
             return;

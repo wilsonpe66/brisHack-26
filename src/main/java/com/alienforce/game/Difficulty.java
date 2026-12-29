@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
+/// Defines difficulty labels and spawn-delay multipliers.
 public enum Difficulty {
     EASY("Easy", 1.35),
     NORMAL("Normal", 1.0),
@@ -16,11 +17,19 @@ public enum Difficulty {
     private final String label;
     private final double spawnDelayMultiplier;
 
+    /// Creates a `Difficulty` with the supplied configuration.
+    ///
+    /// @param label the label
+    /// @param spawnDelayMultiplier the spawn delay multiplier
     Difficulty(final String label, final double spawnDelayMultiplier) {
         this.label = label;
         this.spawnDelayMultiplier = spawnDelayMultiplier;
     }
 
+    /// Resolves a difficulty by enum name or display label, returning `null` if unmatched.
+    ///
+    /// @param selectedItem the selected item
+    /// @return the matching difficulty, or `null` if unmatched
     public static Difficulty valueFromLabel(final String selectedItem) {
         final var ret = Arrays.stream(values())
             .filter(s -> s.name().equals(selectedItem))
@@ -36,10 +45,17 @@ public enum Difficulty {
         return values()[index];
     }
 
+    /// Scales a spawn delay for this difficulty, with a minimum of one millisecond.
+    ///
+    /// @param delay the delay
+    /// @return the scaled delay in milliseconds, at least one
     public long scaleSpawnDelay(final long delay) {
         return Math.max(1, Math.round(delay * spawnDelayMultiplier));
     }
 
+    /// Returns the display label for this difficulty.
+    ///
+    /// @return the display label for this difficulty
     public String label() {
         return label;
     }

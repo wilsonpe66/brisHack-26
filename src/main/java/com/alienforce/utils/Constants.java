@@ -3,6 +3,7 @@ package com.alienforce.utils;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+/// Collects shared game dimensions, assets, timings, and level configurations.
 public final class Constants {
 
     public static final DateTimeFormatter PLAYER_CARD_DATE = DateTimeFormatter.ofPattern("MMM d, yyyy");
@@ -447,6 +448,7 @@ public final class Constants {
     );
     public static final int ALIEN_KILL_SCORE = 5;
 
+    /// Creates a `Constants` with its default configuration.
     private Constants() {
     }
 }

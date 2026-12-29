@@ -1,5 +1,6 @@
 package com.alienforce.utils;
 
+/// Provides commonly used angles in radians.
 public class PiConstants {
 
     public static final double TAU = Math.PI * 2;

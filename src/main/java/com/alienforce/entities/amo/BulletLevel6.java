@@ -20,6 +20,12 @@ public class BulletLevel6 extends GameObject implements Bullet {
     private final SelfDefendable owner;
 
     // CONSTRUCTOR:
+    /// Creates a `BulletLevel6` with the supplied configuration.
+    ///
+    /// @param position the world position
+    /// @param velocity the movement vector
+    /// @param rotationAngle the initial rotation in radians
+    /// @param owner the entity that fired the bullet
     public BulletLevel6(final Position position, final Velocity velocity, final double rotationAngle, final SelfDefendable owner) {
         setPosition(position);
         setVelocity(velocity);
@@ -29,6 +35,9 @@ public class BulletLevel6 extends GameObject implements Bullet {
         this.owner = owner;
     }
 
+    /// Returns the image used to draw this object, or `null` if no sprite is available.
+    ///
+    /// @return the image used to draw this object, or `null` if no sprite is available
     @Override
     public Image getSprite() {
         return sprite;

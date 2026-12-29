@@ -2,6 +2,7 @@ package com.alienforce.game;
 
 import java.awt.Color;
 
+/// Defines colors used by game interface components.
 interface Themes {
 
     Color TABLE_BACKGROUND = new Color(18, 22, 31);

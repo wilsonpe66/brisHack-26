@@ -13,12 +13,17 @@ import java.awt.event.MouseListener;
 import java.util.function.Consumer;
 import javax.swing.JButton;
 
+/// Draws a rounded menu button with mouse interaction states.
 public class RoundedButton extends JButton {
 
     private static final Color DARK_YELLOW = new Color(Color.YELLOW.getRed() * 3 / 4, Color.YELLOW.getGreen() * 3 / 4, Color.YELLOW.getBlue() * 3 / 4);
     private static final Font font = new Font(Font.MONOSPACED, Font.BOLD, 20);
     private ButtonState buttonState = ButtonState.Default;
 
+    /// Creates a `RoundedButton` with the supplied configuration.
+    ///
+    /// @param label the label
+    /// @param runnable the runnable
     public RoundedButton(final String label, final Runnable runnable) {
         super(label);
         setPreferredSize(new Dimension(Constants.BUTTON_WIDTH, Constants.BUTTON_HEIGHT));
@@ -29,25 +34,40 @@ public class RoundedButton extends JButton {
         setBorder(javax.swing.BorderFactory.createEmptyBorder());
 
         addMouseListener(new MouseListener() {
+            /// Receives mouse clicks; activation is handled on release.
+            ///
+            /// @param mouseEvent the mouse event
             @Override
             public void mouseClicked(final MouseEvent mouseEvent) {
             }
 
+            /// Displays the pressed button state.
+            ///
+            /// @param mouseEvent the mouse event
             @Override
             public void mousePressed(final MouseEvent mouseEvent) {
                 buttonState = ButtonState.MousePressed;
             }
 
+            /// Restores the button state and invokes its action.
+            ///
+            /// @param mouseEvent the mouse event
             @Override
             public void mouseReleased(final MouseEvent mouseEvent) {
                 buttonState = ButtonState.Default;
             }
 
+            /// Displays the hovered button state.
+            ///
+            /// @param mouseEvent the mouse event
             @Override
             public void mouseEntered(final MouseEvent mouseEvent) {
                 buttonState = ButtonState.MousedOver;
             }
 
+            /// Restores the normal button state.
+            ///
+            /// @param mouseEvent the mouse event
             @Override
             public void mouseExited(final MouseEvent mouseEvent) {
                 buttonState = ButtonState.Default;
@@ -55,6 +75,9 @@ public class RoundedButton extends JButton {
         });
     }
 
+    /// Paints this component using the current display state.
+    ///
+    /// @param graphics the graphics context to draw into
     @Override
     protected void paintComponent(final Graphics graphics) {
         final Graphics2D newGraphics = (Graphics2D) graphics.create();
@@ -95,6 +118,7 @@ public class RoundedButton extends JButton {
         newGraphics.dispose();
     }
 
+    /// Identifies the current mouse interaction state of a button.
     private enum ButtonState {
         Default,
         MousedOver,
