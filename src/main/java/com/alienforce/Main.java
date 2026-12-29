@@ -6,7 +6,7 @@ import javax.swing.SwingUtilities;
 
 public class Main {
 
-    static void main(final String[] args) {
+    static void main(final String[] ignored) {
         SwingUtilities.invokeLater(Game::new);
     }
 }

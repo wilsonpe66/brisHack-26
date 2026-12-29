@@ -101,7 +101,7 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
         lastContinuousFireUpdateNanos = now;
 
         if (worldState.getDifficulty() == Difficulty.EASY) {
-            return true;
+            return requested;
         }
 
         if (isContinuousFireCoolingDown()) {

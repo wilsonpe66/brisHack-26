@@ -192,16 +192,28 @@ public class GamePanel extends JPanel implements ActionListener {
 
         final Player player = worldState.getPlayer();
         final int levelNumber = worldState.gameLevel().levelNumber() + 1;
-        graphics.drawString("Score: %,d".formatted(player.getScore()), 20, 40);
+        graphics.drawImage(player.getSprite(), 20, 20, 72, 60, null);
         graphics.setColor(Color.BLUE);
         graphics.setFont(CustomFonts.HUD_TITLE);
-        graphics.drawString(game.getPlayerName(), 20, 78);
-        graphics.setFont(CustomFonts.PLAIN_10.deriveFont(Font.BOLD, 14f));
-        graphics.drawString("Difficulty: " + worldState.getDifficulty(), 20, 102);
-        graphics.setColor(Color.YELLOW);
+        graphics.drawString(game.getPlayerName(), 98, 48);
 
+        graphics.setFont(CustomFonts.PLAIN_10.deriveFont(Font.BOLD, 14f));
+        graphics.setColor(Color.GREEN);
+        graphics.setFont(CustomFonts.HUD_TITLE.deriveFont(CustomFonts.HUD_TITLE.getSize()*.3f));
+        graphics.drawString(worldState.getDifficulty().toString(), 98, 67);
+
+        final String scoreString = "Score: %,d".formatted(player.getScore());
         final String levelAsLabel = "Level: %s".formatted(levelNumber);
-        graphics.drawString(levelAsLabel, (Constants.WIDTH / 2) - levelAsLabel.length() * 5, 40);
+        int middleX = (Constants.WIDTH / 2) - Math.max(levelAsLabel.length(), scoreString.length()) * 5;
+
+        graphics.setFont(CustomFonts.PLAIN_24.deriveFont(Font.BOLD));
+        graphics.setColor(Color.WHITE);
+
+        graphics.drawString(scoreString, middleX, 65);
+
+        graphics.setColor(Color.YELLOW);
+        graphics.drawString(levelAsLabel, middleX, 40);
+
         drawHealthBar(graphics, player);
         if (worldState.getDifficulty() != Difficulty.EASY) {
             drawStaminaBar(graphics, player);
