@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-project_version=1.1.0-SNAPSHOT
+project_version=1.2.0-SNAPSHOT
 
 project_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 package_root="${project_dir}/target/debian-package-root"
