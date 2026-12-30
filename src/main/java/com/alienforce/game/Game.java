@@ -435,15 +435,15 @@ public class Game extends JFrame {
     /// @return `true` if a player was selected
     private boolean ensurePlayerName() {
         final List<ImageKey> imageKeys = List.of(
-            ImageKey.SPACE_SHIP_1, ImageKey.SPACE_SHIP_2, ImageKey.SPACE_SHIP_3, ImageKey.SPACE_SHIP_4, ImageKey.SPACE_SHIP_5,
-            ImageKey.SPACE_SHIP_6
+            ImageKey.SPACE_SHIP_1, ImageKey.SPACE_SHIP_2, ImageKey.SPACE_SHIP_3,
+            ImageKey.SPACE_SHIP_4, ImageKey.SPACE_SHIP_5, ImageKey.SPACE_SHIP_6
         );
         final Map<String, PlayerScore> personalBests = leaderboardStore.leaderBoard().getPersonalBest();
         final List<PlayerCardInfo> choices = leaderboardStore.playerNames()
             .stream()
             .sorted(String::compareToIgnoreCase)
             .map(name -> {
-                final PlayerScore personalBest = personalBests.get(name);
+                final PlayerScore personalBest = leaderboardStore.getPersonalBest(name).get(leaderboardStore.difficulty());
                 final int shipNumber = personalBest == null
                     ? Math.floorMod(name.toLowerCase().hashCode(), imageKeys.size())
                     : Player.getShipNumber(personalBest.level());
@@ -472,18 +472,6 @@ public class Game extends JFrame {
             message.setForeground(Color.RED);
             message.setVisible(false);
 
-            final JLabel label = (JLabel) prompt.add(new JLabel("Player name"));
-            final JPanel subPanel = (JPanel) prompt.add(getBlackPanel());
-            label.setFont(ARIA_BOLD);
-            label.setForeground(Color.YELLOW);
-
-            final PlayerSelectionList playerSelection = getPlayerSectionList(choices, playerName);
-            final JList<PlayerCardInfo> nameField = playerSelection.list();
-            final JScrollPane nameScrollPane = playerSelection.pane();
-            subPanel.setLayout(new BorderLayout());
-            subPanel.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 20));
-            subPanel.add(nameScrollPane, BorderLayout.CENTER);
-
             final JPanel difficultyPanel = (JPanel) prompt.add(getBlackPanel());
             final JLabel difficultyLabel = (JLabel) difficultyPanel.add(new JLabel("Difficulty"));
             difficultyLabel.setFont(ARIA_BOLD);
@@ -496,12 +484,28 @@ public class Game extends JFrame {
             difficultyField.setFocusable(false);
             difficultyPanel.add(difficultyField);
 
+            final JLabel label = (JLabel) prompt.add(new JLabel("Player name"));
+            final JPanel subPanel = (JPanel) prompt.add(getBlackPanel());
+            label.setFont(ARIA_BOLD);
+            label.setForeground(Color.YELLOW);
+
+            final PlayerSelectionList playerSelection = getPlayerSectionList(choices, playerName);
+            final JList<PlayerCardInfo> nameField = playerSelection.list();
+            final JScrollPane nameScrollPane = playerSelection.pane();
+            subPanel.setLayout(new BorderLayout());
+            subPanel.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 20));
+            subPanel.add(nameScrollPane, BorderLayout.CENTER);
+
             nameField.addListSelectionListener(event -> {
-                if (!event.getValueIsAdjusting() && nameField.getSelectedValue() != null) {
-                    difficultyField.setSelectedItem(
-                        leaderboardStore.difficulty(nameField.getSelectedValue().playerName())
-                    );
+                if (event.getValueIsAdjusting()) {
+                    return;
                 }
+
+                Optional
+                    .ofNullable(nameField.getSelectedValue())
+                    .map(PlayerCardInfo::playerName)
+                    .map(leaderboardStore::difficulty)
+                    .ifPresent(difficultyField::setSelectedItem);
             });
 
             choices
