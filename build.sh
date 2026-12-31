@@ -2,13 +2,15 @@
 
 set -euo pipefail
 
+cd "$(dirname "$0")" || exit 1
+
 project_version=1.2.0-SNAPSHOT
 
-project_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-package_root="${project_dir}/target/debian-package-root"
-package_file="${project_dir}/target/alien-force_${project_version}_all.deb"
+project_dir="$(pwd)"
+project_build_dir="target"
+package_root="${project_build_dir}/debian-package-root"
+package_file="$(find "${project_build_dir}/alien-force_${project_version}_all.deb")"
 
-cd "${project_dir}"
 mvn clean package
 
 rm -rf "${package_root}"
