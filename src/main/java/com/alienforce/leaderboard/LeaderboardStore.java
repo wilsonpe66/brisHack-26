@@ -2,7 +2,6 @@ package com.alienforce.leaderboard;
 
 import com.alienforce.game.Difficulty;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -11,7 +10,6 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
@@ -408,29 +406,4 @@ public final class LeaderboardStore {
         }
     }
 
-    /// Creates a `StoredLeaderboard` with the supplied configuration.
-    ///
-    /// @param playerName              the player name
-    /// @param playerNames             the player names
-    /// @param leaderBoardByDifficulty the leader board by difficulty
-    /// @param playCounts              the play counts
-    /// @param playerDifficulties      the player difficulties
-    /// @param difficulty              the game difficulty Defines the JSON representation of player and leaderboard data.
-    /// @param playerName              the player name
-    /// @param playerNames             the player names
-    /// @param leaderBoardByDifficulty the leader board by difficulty
-    /// @param playCounts              the play counts
-    /// @param playerDifficulties      the player difficulties
-    /// @param difficulty              the game difficulty
-    @JsonInclude(JsonInclude.Include.ALWAYS)
-    private record StoredLeaderboard(
-        String playerName,
-        List<String> playerNames,
-        Map<Difficulty, LeaderBoard> leaderBoardByDifficulty,
-        Map<String, Integer> playCounts,
-        Map<String, Difficulty> playerDifficulties,
-        Difficulty difficulty
-    ) {
-
-    }
 }

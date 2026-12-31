@@ -4,6 +4,10 @@ Alien Force is a Java Swing arcade game inspired by Asteroids. Pilot a ship thro
 
 ![Alien Force gameplay with the player ship, enemies, HUD, and space background](./docs/screen1.png)
 
+![Menue Page](./docs/menu-page.png)
+
+![Action 15](./docs/action15.png)
+
 ## Requirements
 
 - JDK 26
