@@ -5,12 +5,12 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;
 import java.util.Map;
 
-/// Creates a `GameData` with the supplied configuration.
+/// Defines the JSON snapshot of the selected player, profiles, and difficulty rankings.
 ///
-/// @param playerName              the player name
-/// @param leaderBoardByDifficulty the leader board by difficulty
-/// @param playerDataMap            the player data by player name.
-/// @param difficulty              the game difficulty Defines the JSON representation of player and leaderboard data.
+/// @param playerName the selected player name
+/// @param leaderBoardByDifficulty the top-ten scores for each difficulty
+/// @param playerDataMap the saved profiles keyed by player name
+/// @param difficulty the active difficulty
 @JsonInclude(JsonInclude.Include.ALWAYS)
 record GameData(
     String playerName,

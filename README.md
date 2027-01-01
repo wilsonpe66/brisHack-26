@@ -4,9 +4,9 @@ Alien Force is a Java Swing arcade game inspired by Asteroids. Pilot a ship thro
 
 ![Alien Force gameplay with the player ship, enemies, HUD, and space background](./docs/screen1.png)
 
-![Menue Page](./docs/menu-page.png)
+![Alien Force menu](./docs/menu-page.png)
 
-![Action 15](./docs/action15.png)
+![Alien Force gameplay at a higher level](./docs/action15.png)
 
 ## Requirements
 
@@ -28,7 +28,7 @@ The executable JAR is written to `target/alien-force.jar`.
 ./build.sh
 ```
 
-The script rebuilds the shaded JAR and assembles `target/alien-force_1.1.0-SNAPSHOT_all.deb`, including its command launcher, desktop launcher, and application icon.
+The script rebuilds the shaded JAR and assembles `target/alien-force_1.2.0-SNAPSHOT_all.deb`, including its command launcher, desktop launcher, and application icon.
 
 ## Run
 
@@ -49,7 +49,7 @@ java -jar target/alien-force.jar
 | Toggle fullscreen | `F11` |
 | Exit fullscreen | `Escape` |
 
-Continuous fire starts with ten seconds of stamina. It recharges one second for every idle second, enters a ten-second lockout when fully depleted, and returns fully charged after that cooldown. Normal fire remains available during the lockout.
+On Normal and Hard, continuous fire starts with ten seconds of stamina. It recharges one second per idle second and enters a three-second lockout when depleted. Normal fire remains available during the lockout. Easy allows continuous fire without a stamina limit.
 
 The first detected JInput-compatible gamepad is also supported. See [Input & Controls](docs/input.md) for the controller mappings.
 
@@ -57,7 +57,7 @@ Destroyed asteroids, aliens, and boss aliens leave moving, expanding, color-chan
 
 Player profiles are stored locally. After a game, **Retry** immediately starts again with the same player, while **Switch User** opens the player-selection dialog.
 
-Player selection uses dark, scrollable profile cards with a stable ship avatar, play count, and the player's personal-best score, reached level, and record date. Choose Easy, Normal, or Hard before starting; difficulty changes how frequently hazards and enemies spawn.
+Player selection uses dark, scrollable profile cards with a ship avatar, play count, last-played time, and the personal-best score, reached level, and record date for the active difficulty. Choose Easy, Normal, or Hard before starting; the game keeps separate leaderboards and personal bests for each difficulty.
 
 ## Documentation
 

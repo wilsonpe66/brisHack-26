@@ -17,10 +17,10 @@ public enum Difficulty {
     private final String label;
     private final double spawnDelayMultiplier;
 
-    /// Creates a `Difficulty` with the supplied configuration.
+    /// Associates a display label and spawn-delay multiplier with a difficulty.
     ///
-    /// @param label the label
-    /// @param spawnDelayMultiplier the spawn delay multiplier
+    /// @param label the label shown in the selection dialog and HUD
+    /// @param spawnDelayMultiplier the factor applied to entity spawn delays
     Difficulty(final String label, final double spawnDelayMultiplier) {
         this.label = label;
         this.spawnDelayMultiplier = spawnDelayMultiplier;

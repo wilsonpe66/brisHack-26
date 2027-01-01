@@ -45,7 +45,7 @@ public class GamePanel extends JPanel implements ActionListener {
 
     /// Creates a `GamePanel` with the supplied configuration.
     ///
-    /// @param game the application or drawing context
+    /// @param game the application window that owns this panel
     /// @param leaderBoardStore the persistent player and score store
     public GamePanel(final Game game, final GameStore leaderBoardStore) {
         this.game = game;
@@ -93,7 +93,7 @@ public class GamePanel extends JPanel implements ActionListener {
     /// Draws the player health indicator.
     ///
     /// @param graphics the graphics context to draw into
-    /// @param player the player associated with this operation
+    /// @param player the player whose health is displayed
     private static void drawHealthBar(final Graphics graphics, final Player player) {
         graphics.setColor(Color.RED);
         final int X_RIGHT_MARGIN = 10;
@@ -110,7 +110,7 @@ public class GamePanel extends JPanel implements ActionListener {
     /// Draws continuous-fire stamina and its cooldown indicator.
     ///
     /// @param graphics the graphics context to draw into
-    /// @param player the player associated with this operation
+    /// @param player the player whose stamina is displayed
     private static void drawStaminaBar(final Graphics graphics, final Player player) {
         graphics.setColor(player.isContinuousFireCoolingDown() ? Color.DARK_GRAY : Color.CYAN);
         final int X_RIGHT_MARGIN = 10;
@@ -148,14 +148,14 @@ public class GamePanel extends JPanel implements ActionListener {
         graphics.drawString("PAUSED", Constants.WIDTH / 2 - 400, (Constants.HEIGHT + CustomFonts.TITLE.getSize()) / 2);
     }
 
-    /// Start the game loop and asteroid spawning. Called when switching to game from menu.
+    /// Starts the Swing timer when entering gameplay.
     public void startGame() {
         if (!gameTimer.isRunning()) {
             gameTimer.start();
         }
     }
 
-    /// Stop the game loop. Called when player dies.
+    /// Stops the Swing timer after player death.
     public void stopGame() {
         gameTimer.stop();
     }
@@ -170,7 +170,7 @@ public class GamePanel extends JPanel implements ActionListener {
     }
 
     // called every frame
-    /// Handles the action event.
+    /// Advances the world, opens game over on death, and repaints the panel.
     ///
     /// @param event the event
     @Override
@@ -186,9 +186,9 @@ public class GamePanel extends JPanel implements ActionListener {
 
     // paintComponent is called by Swing whenever the panel needs to be redrawn (e.game. after repaint()).
     // Always call super.paintComponent(game) first to clear the previous frame.
-    /// Paints this component using the current display state.
+    /// Renders the world inside the scaled logical viewport.
     ///
-    /// @param game the application or drawing context
+    /// @param game the panel's graphics context
     @Override
     protected void paintComponent(final Graphics game) {
         super.paintComponent(game);
@@ -211,7 +211,7 @@ public class GamePanel extends JPanel implements ActionListener {
         graphics.setColor(Color.WHITE);
     }
 
-    /// Draws the score, level, health, and firing status.
+    /// Draws the player sprite, name, difficulty, score, level, and applicable status bars.
     ///
     /// @param graphics the graphics context to draw into
     private void drawHud(final Graphics graphics) {

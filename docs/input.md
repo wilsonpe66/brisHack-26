@@ -16,7 +16,7 @@
 
 `S` and `Down` are tracked as downward input but are not consumed by `Player`, so they currently have no gameplay effect.
 
-Continuous fire begins with a ten-second reserve. It drains while held, recharges one second per idle second outside cooldown, and enters a ten-second lockout when fully depleted. Normal fire remains usable during that lockout, including when both fire controls are held. The HUD shows the remaining reserve and a countdown while cooling down.
+On Normal and Hard, continuous fire begins with a ten-second reserve. It drains while held, recharges one second per idle second outside cooldown, and enters a three-second lockout when fully depleted. Normal fire remains usable during that lockout, including when both fire controls are held. The HUD shows the remaining reserve and a countdown while cooling down. Easy allows continuous fire without a stamina limit or stamina bar.
 
 `InputHandler` implements `KeyListener` and stores pressed/released state in boolean flags. This supports sustained actions while a key is held. `clearAllKeys()` resets every flag when a new game starts.
 

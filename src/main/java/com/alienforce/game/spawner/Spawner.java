@@ -11,7 +11,7 @@ public interface Spawner<SpawnType extends GameObject> {
 
     /// Creates an entity relative to the supplied player.
     ///
-    /// @param player the player associated with this operation
+    /// @param player the player used to aim the spawned entity
     /// @return the newly created entity
     SpawnType spawn(final Player player);
 }

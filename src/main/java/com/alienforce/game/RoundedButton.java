@@ -20,10 +20,10 @@ public class RoundedButton extends JButton {
     private static final Font font = new Font(Font.MONOSPACED, Font.BOLD, 20);
     private ButtonState buttonState = ButtonState.Default;
 
-    /// Creates a `RoundedButton` with the supplied configuration.
+    /// Creates a themed button and registers its activation action.
     ///
-    /// @param label the label
-    /// @param runnable the runnable
+    /// @param label the visible button text
+    /// @param runnable the action to invoke when activated
     public RoundedButton(final String label, final Runnable runnable) {
         super(label);
         setPreferredSize(new Dimension(Constants.BUTTON_WIDTH, Constants.BUTTON_HEIGHT));

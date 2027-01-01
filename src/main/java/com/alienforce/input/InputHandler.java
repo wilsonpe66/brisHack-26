@@ -39,7 +39,7 @@ public class InputHandler implements KeyListener {
 
     /// Creates a `InputHandler` with the supplied configuration.
     ///
-    /// @param game the application or drawing context
+    /// @param game the application window used for fullscreen input
     public InputHandler(final Game game) {
         this.game = game;
         keyMap = new HashMap<>() {{

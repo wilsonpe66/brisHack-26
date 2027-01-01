@@ -58,20 +58,13 @@ public interface ViewPort {
         }
     }
 
-    /// Creates a `ViewPortData` with the supplied configuration.
+    /// Describes the logical viewport, window dimensions, and applied scale.
     ///
-    /// @param viewPortWidth the view port width
-    /// @param viewPortHeight the view port height
-    /// @param windowWidth the window width
-    /// @param windowHeight the window height
-    /// @param scale the interpolation or scaling factor
-    /// Describes the viewport dimensions, window dimensions, and scale.
-    ///
-    /// @param viewPortWidth the view port width
-    /// @param viewPortHeight the view port height
-    /// @param windowWidth the window width
-    /// @param windowHeight the window height
-    /// @param scale the interpolation or scaling factor
+    /// @param viewPortWidth the scaled viewport width in window pixels
+    /// @param viewPortHeight the scaled viewport height in window pixels
+    /// @param windowWidth the window width in pixels
+    /// @param windowHeight the window height in pixels
+    /// @param scale the ratio of window pixels to logical game pixels
     @Builder(toBuilder = true)
     record ViewPortData(
         int viewPortWidth,

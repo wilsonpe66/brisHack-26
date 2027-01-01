@@ -116,8 +116,9 @@ public class Player extends GameObject implements Wrappable, SelfDefendable {
         return (int) Math.ceil((double) remainingNanos / TimeUnit.SECONDS.toNanos(1));
     }
 
-    /// Updates the continuous-fire stamina and reports whether continuous fire may shoot this frame. Stamina drains and recharges in real time at the same
-    /// one-second-per-second rate.
+    /// Reports whether continuous fire may shoot this frame. Easy mode has no stamina limit;
+    /// other modes drain or recharge stamina at one second per real second and impose a
+    /// three-second cooldown after depletion.
     ///
     /// @param requested whether continuous fire is requested for this frame
     /// @return `true` if continuous fire can shoot this frame

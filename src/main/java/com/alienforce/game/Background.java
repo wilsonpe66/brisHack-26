@@ -10,7 +10,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-/// Draws a lazily generated star field.
+/// Draws a lazily generated field of randomly positioned stars.
 public class Background {
 
     private final Random random = new Random();
@@ -37,10 +37,6 @@ public class Background {
             );
     }
 
-    /// Creates a `StarPosition` with the supplied configuration.
-    ///
-    /// @param x the horizontal coordinate
-    /// @param y the vertical coordinate
     /// Stores the coordinates of a background star.
     ///
     /// @param x the horizontal coordinate

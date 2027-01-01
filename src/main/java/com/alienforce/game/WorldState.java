@@ -183,8 +183,8 @@ public class WorldState {
 
     /// Checks whether two distinct, non-null objects overlap.
     ///
-    /// @param a the a
-    /// @param b the b
+    /// @param a the first game object
+    /// @param b the second game object
     /// @return `true` if the objects overlap
     private boolean checkCollision(final GameObject a, final GameObject b) {
         if (a == b || a == null || b == null) {
@@ -246,7 +246,7 @@ public class WorldState {
         updatableObjects.removeIf(obj -> obj instanceof GameObject go && go.isDead());
     }
 
-    /// Processes input and advances the world unless the game is paused.
+    /// Handles Escape, gamepad, pause, and mute input, then advances an unpaused world.
     public void updateState() {
         if (inputHandler.isEscapePressed()) {
             player.die();

@@ -8,7 +8,7 @@ Gameplay always uses a 1500 × 900 logical viewport. In fullscreen, `GamePanel` 
 
 ## Menu
 
-`MenuPanel` stretches the space background to the panel, then draws the fifth boss-alien sprite as a centered square whose width and height equal the window height. The controls are painted over those images. The menu displays:
+`MenuPanel` draws a lazily generated starfield and the fifth boss-alien sprite behind the controls. The menu displays:
 
 - the title **Alien Force**
 - PLAY GAME, Full Screen/Restore Screen, and GIVE UP buttons
@@ -21,21 +21,21 @@ Menu, game-over, and player-dialog actions use `RoundedButton`. It paints an ant
 
 If no player names exist, PLAY opens the modal **Add player name** form directly, prefilled with the platform user name when it is no longer than 50 characters. The form accepts a trimmed, case-insensitively unique name of 1–50 characters through Confirm, or can be closed with Cancel.
 
-When names already exist, PLAY opens a modal **Select Player** form. Saved names appear in case-insensitive alphabetical order as dark profile cards. Each card uses a stable ship avatar and shows the player's total number of started games. When available, it also shows that player's personal-best score, the level reached on that run, and the date the record was set. A player without a completed game instead shows **No completed games yet**.
+When names already exist, PLAY opens a modal **Select Player** form. Saved names appear in case-insensitive alphabetical order as dark profile cards. Each card shows the number of started games and relative last-played time. It also shows the personal-best score, reached level, and record date for the difficulty active when the cards were built. A profile without a best at that difficulty shows **No completed games yet**. The ship avatar reflects the best level, or is derived from the name when there is no best.
 
-The cards use alternating dark backgrounds, a blue selected state, 20-pixel left and right margins, and the shared `DarkScrollBarUI`. The current player is preselected when possible. A difficulty control offers **Easy**, **Normal**, and **Hard**; each profile remembers its own last-played choice across application restarts. Selecting another profile updates the control to that player's saved mode. Play requires a selected profile, Add New Player opens the name form, and Cancel returns without starting gameplay.
+The cards use alternating dark backgrounds, a blue selected state, 20-pixel left and right margins, and the shared `DarkScrollBarUI`. Details occupy two rows and the list has no horizontal scrollbar. The current player is preselected when possible. A difficulty control offers **Easy**, **Normal**, and **Hard**; each profile remembers its own last-played choice across application restarts. Selecting another profile updates the control to that player's saved mode. Play requires a selected profile, Add New Player opens the name form, and Cancel returns without starting gameplay.
 
 ## Gameplay
 
 `GamePanel` renders, in order:
 
-1. a lazily generated field of 300 white stars on the panel's black background
+1. a lazily generated randomized field of white stars on the panel's black background
 2. three `Planet` objects rendered with random selections from eight transparent planet sprites
 3. moving, expanding realistic orange-fire, green-plasma, or blue-energy explosion sprites and colored underlays
 4. every live sprite using position, rotation, and scale transforms
 5. the HUD and, when applicable, an animated PAUSED overlay
 
-The HUD shows the score, player name, and active difficulty on the left, level in the center, and health plus continuous-fire stamina bars on the right. Continuous fire has a ten-second reserve. During its forced ten-second cooldown, the stamina background turns dark gray and a seconds countdown appears below the bars; normal fire remains available.
+The HUD shows the player ship, name, and active difficulty on the left, score and level in the center, and health on the right. On Normal and Hard, it also shows the continuous-fire stamina bar. Continuous fire has a ten-second reserve and a three-second cooldown when depleted; the stamina background turns dark gray and a seconds countdown appears below the bars. Normal fire remains available. Easy hides the stamina bar and allows unlimited continuous fire.
 
 Easy increases asteroid, alien, and boss-alien spawn delays to 135% of their configured values. Normal uses the configured values, and Hard reduces the delays to 75%. Other level tuning and player controls remain unchanged.
 
@@ -48,12 +48,12 @@ If the window loses focus after the player has scored, the game automatically pa
 When player health reaches zero, the game timer stops and the score is persisted. `GameOverPanel` displays:
 
 - the last score and reached level
-- a non-editable dark-themed table of up to ten top records with player, score, level, and an `MM-dd` date
+- a non-editable dark-themed table of up to ten top records for the active difficulty with player, score, level, and a `MMM d, yyyy` date
 - RETRY, SWITCH USER, Full Screen/Restore Screen, and GIVE UP buttons
 
-RETRY constructs a fresh game world and starts immediately with the same player. SWITCH USER constructs a fresh world and opens the player-selection form before starting.
+RETRY constructs a fresh game world and starts immediately with the same player. SWITCH USER opens the player-selection form and constructs a fresh world after a profile is chosen.
 
-The leaderboard uses alternating dark rows, high-contrast text, dark headers and scrollbar controls, subtle grid lines, and a blue selection state. Numeric/date columns are centered while player names remain left-aligned. The ranking sorts by score descending, then timestamp descending. Each stored record includes player name, score, reached level, and creation time; the ten highest-ranked records are retained on disk.
+The leaderboard uses alternating dark rows, high-contrast text, dark headers and scrollbar controls, subtle grid lines, and a blue selection state. Numeric/date columns are centered while player names remain left-aligned. Each difficulty has its own ranking, sorted by score descending and then timestamp descending, with up to ten retained records.
 
 When game over opens, gameplay music stops and menu music resumes.
 

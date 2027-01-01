@@ -31,7 +31,7 @@ public class SoundManager {
                 });
     }
 
-    /// Start a looping sound under the given soundLoopKey. No-op if that soundLoopKey is already playing.
+    /// Requests a looping sound and starts or resumes its cached clip when audible.
     ///
     /// @param soundLoopKey the soundLoopKey of the looping clip
     public static synchronized void play(final SoundLoopKey soundLoopKey) {
@@ -62,7 +62,7 @@ public class SoundManager {
         resumeRequestedLoops();
     }
 
-    /// Stop a looping sound by soundLoopKey. Safe to call if not playing.
+    /// Stops, rewinds, and unregisters a looping sound when present.
     ///
     /// @param soundLoopKey the sound loop key
     public static synchronized void stop(final SoundLoopKey soundLoopKey) {
@@ -82,7 +82,7 @@ public class SoundManager {
                 .ifPresent(SuperClip::stop);
     }
 
-    /// Stop all currently looping sounds.
+    /// Stops and unregisters all requested loops.
     public static synchronized void stopAllLooping() {
         requestedLoops.clear();
         loopingClips.values().forEach(SuperClip::stop);

@@ -13,7 +13,7 @@ public enum SoundEffectKey implements SoundKey {
     final String resourceId;
     final Float soundVolume;
 
-    /// Creates a `SoundEffectKey` with the supplied configuration.
+    /// Associates an effect with its file name and optional gain.
     ///
     /// @param resourceId the resource id
     /// @param soundVolume the sound volume
@@ -22,7 +22,7 @@ public enum SoundEffectKey implements SoundKey {
         this.soundVolume = soundVolume;
     }
 
-    /// Creates a `SoundEffectKey` with the supplied configuration.
+    /// Associates an effect with its file name and default gain.
     ///
     /// @param resourceId the resource id
     SoundEffectKey(final String resourceId) {

@@ -16,7 +16,7 @@ import lombok.Getter;
 
 import static com.alienforce.assets.AssetManager.getImage;
 
-/// Represents a rotating asteroid with bullet-based scoring.
+/// Represents a rotating, damageable asteroid that despawns outside the playfield.
 public class Asteroid extends GameObject {
 
     private static final double PI2 = Math.PI * 2;
@@ -32,14 +32,14 @@ public class Asteroid extends GameObject {
         .toList();
 
     private final Image sprite;
-    /// True only when this asteroid was destroyed by a bullet (used for scoring).
+    /// Legacy bullet-kill flag; this class does not currently set it.
     private boolean killedByBullet;
     private final int spriteIndex;
     @Getter
     private final double angularVelocity;
 
     // CONSTRUCTOR:
-    /// Creates a `Asteroid` with the supplied configuration.
+    /// Creates an asteroid with a random sprite, size, health, and rotation speed.
     ///
     /// @param position the world position
     /// @param velocity the movement vector
@@ -113,9 +113,9 @@ public class Asteroid extends GameObject {
         }
     }
 
-    /// Reports whether a bullet destroyed the asteroid for scoring purposes.
+    /// Returns the legacy bullet-kill flag, which remains false in the current implementation.
     ///
-    /// @return whether a bullet destroyed the asteroid for scoring purposes
+    /// @return the legacy bullet-kill flag
     public boolean wasKilledByBullet() {
         return killedByBullet;
     }

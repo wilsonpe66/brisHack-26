@@ -1,6 +1,6 @@
 # Constants and Tuning
 
-Global values live in `com.alienforce.utils.Constants`. Difficulty-dependent values are represented by `GameLevel`, `AlienConstants`, and `ShootConstants` records in `Constants.GAME_LEVELS`.
+Global values live in `com.alienforce.utils.Constants`. Level-dependent values are represented by `GameLevel`, `AlienConstants`, and `ShootConstants` records in `Constants.GAME_LEVELS`. The selected `Difficulty` scales spawn delays separately.
 
 ## Global values
 
@@ -34,14 +34,14 @@ As levels rise, the player's projectile pattern expands and generally fires fast
 
 ## Continuous-fire stamina
 
-Continuous fire is available from the beginning of level 0 and uses real-time nanosecond tracking in `Player` rather than the level table:
+On Normal and Hard, continuous fire is available from the beginning of level 0 and uses real-time nanosecond tracking in `Player` rather than the level table:
 
 | Player constant | Value | Meaning |
 |---|---:|---|
 | `MAX_CONTINUOUS_FIRE_NANOS` | 10 seconds | Maximum uninterrupted continuous-fire time |
-| `CONTINUOUS_FIRE_COOLDOWN_NANOS` | 10 seconds | Forced lockout after the reserve reaches zero |
+| `CONTINUOUS_FIRE_COOLDOWN_NANOS` | 3 seconds | Forced lockout after the reserve reaches zero |
 
-Outside the forced cooldown, unused continuous-fire time recharges at one second per idle second. Reaching zero starts the full cooldown; when it expires, the reserve returns to ten seconds. Pausing resets the timing baseline so paused wall-clock time neither drains nor recharges stamina.
+Outside the forced cooldown, unused continuous-fire time recharges at one second per idle second. Reaching zero starts the full cooldown; when it expires, the reserve returns to ten seconds. Pausing resets the timing baseline so paused wall-clock time neither drains nor recharges stamina. On Easy, `Player.updateContinuousFire()` returns the requested fire state without consuming stamina, and the HUD hides the stamina bar.
 
 ## Score thresholds
 

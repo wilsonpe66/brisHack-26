@@ -28,7 +28,7 @@ public class MenuPanel extends JPanel {
 
     /// Creates a `MenuPanel` with the supplied configuration.
     ///
-    /// @param game the application or drawing context
+    /// @param game the application window that receives menu actions
     public MenuPanel(final Game game) {
         setPreferredSize(new Dimension(Constants.WIDTH, Constants.HEIGHT));
         setBackground(Color.BLACK);

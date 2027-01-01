@@ -29,15 +29,15 @@ public class Alien extends GameObject implements Wrappable, SelfDefendable {
     protected int shootCooldown;
     /// Grace period after spawning before the alien starts shooting. Gives the player a brief window to react to a new alien.
     protected int noShootTimer;
-    /// Frames until we next recalculate velocity direction towards the player. This makes alien movement "steppy" rather than perfectly smooth tracking.
+    /// Countdown maintained from the level's retarget interval; velocity is recalculated every update.
     protected int targetUpdateTimer;
 
-    /// Spawn from side of screen with given position and initial velocity.
+    /// Creates an alien with the supplied level, spawn position, velocity, and target player.
     ///
     /// @param gameLevel the current level configuration
     /// @param position the world position
     /// @param velocity the movement vector
-    /// @param player the player associated with this operation
+    /// @param player the player targeted by movement and shooting
     public Alien(final GameLevel gameLevel, final Position position, final Velocity velocity, final Player player) {
         super();
         Objects.requireNonNull(gameLevel, "worldState can not be null");

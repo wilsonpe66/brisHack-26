@@ -11,7 +11,7 @@ import com.alienforce.utils.GameLevel;
 /// Spawns boss aliens using the current level settings.
 public class BossAlienSpawner extends AlienSpawner {
 
-    /// Creates a `BossAlienSpawner` with the supplied configuration.
+    /// Creates a boss spawner for the supplied world.
     ///
     /// @param worldState the world containing the entity
     public BossAlienSpawner(WorldState worldState) {
@@ -21,7 +21,7 @@ public class BossAlienSpawner extends AlienSpawner {
     /// Creates an entity at the supplied position, aimed toward the player.
     ///
     /// @param position the world position
-    /// @param player the player associated with this operation
+    /// @param player the player the boss will pursue
     /// @return the new entity moving toward the player
     @Override
     protected Alien fromPosition(final Position position, final Player player) {

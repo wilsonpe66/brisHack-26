@@ -6,7 +6,7 @@
 - Maven 3
 - `dpkg-deb`, provided by Ubuntu's `dpkg` package, when using `./build.sh`
 
-The project depends on Lombok, JInput, Jackson Databind, and Jackson's Java Time module. Maven downloads these dependencies during the build.
+The project depends on Lombok, JInput, and Jackson 3 Databind. Maven downloads these dependencies during the build.
 
 ## Build the JAR
 
@@ -16,7 +16,7 @@ From the repository root:
 mvn clean package
 ```
 
-The Maven Shade plugin sets `com.alienforce.Main` as the entry point, bundles runtime dependencies, and writes the executable `target/alien-force.jar`. Images and sounds from `src/main/resources/com/alienforce/assets` are copied onto the classpath under `com/alienforce/assets`.
+The JAR and Shade plugins both set `com.alienforce.Main` as the entry point. Maven creates a versioned JAR and a shaded executable `target/alien-force.jar` with runtime dependencies. Images and sounds from `src/main/resources/com/alienforce/assets` are copied onto the classpath under `com/alienforce/assets`.
 
 ## Run
 
@@ -47,8 +47,7 @@ src/main/resources/com/alienforce/assets/
 │   ├── missile/     # six projectile sprites
 │   ├── planet/      # eight 500x500 transparent RGBA background sprites
 │   ├── spaceship/   # six player-ship sprites
-│   ├── shipGreen_manned.png
-│   └── spacebackground.png
+│   └── shipGreen_manned.png
 └── sounds/          # music loops and sound effects
 ```
 
@@ -62,10 +61,10 @@ Run the packaging script from the repository root:
 ./build.sh
 ```
 
-The script runs `mvn clean package`, stages a root-owned Debian filesystem beneath `target/debian-package-root`, and creates `target/alien-force_1.1.0-SNAPSHOT_all.deb`. Install it with APT so Ubuntu resolves the Java runtime dependency:
+The script runs `mvn clean package`, stages a root-owned Debian filesystem beneath `target/debian-package-root`, and creates `target/alien-force_1.2.0-SNAPSHOT_all.deb`. Install it with APT so Ubuntu resolves the Java runtime dependency:
 
 ```bash
-sudo apt install ./target/alien-force_1.1.0-SNAPSHOT_all.deb
+sudo apt install ./target/alien-force_1.2.0-SNAPSHOT_all.deb
 ```
 
 The package requires Ubuntu's full `openjdk-26-jre` package because the game uses Swing, AWT, and audio. That Ubuntu package supplies the Java runtime and declares its required native GUI, font, printing, compression, and ALSA libraries. The package also depends on `libjinput-jni` and configures Java to find it in `/usr/lib/jni`, enabling JInput controller support.

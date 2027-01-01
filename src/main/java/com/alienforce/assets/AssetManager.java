@@ -41,7 +41,7 @@ public class AssetManager {
             .map(Toolkit.getDefaultToolkit()::getImage);
     }
 
-    /// Retrieves an image icon with the default dimensions of 64 × 64.
+    /// Retrieves an image icon resized to 80 × 80 pixels.
     ///
     /// @param imageKey the key identifying the image
     /// @return an Optional containing the resized image icon, if available

@@ -8,7 +8,7 @@ public enum SoundLoopKey implements SoundKey {
 
     final String resourceId;
 
-    /// Creates a `SoundLoopKey` with the supplied configuration.
+    /// Associates a loop key with its audio file name.
     ///
     /// @param resourceId the resource id
     SoundLoopKey(final String resourceId) {

@@ -11,7 +11,7 @@ import java.awt.Image;
 
 import static com.alienforce.assets.AssetManager.getImage;
 
-/// {@inheritDoc}
+/// Player or alien projectile using the first missile sprite.
 public class BulletLevel1 extends GameObject implements Bullet {
 
     private final static Image sprite = getImage(ImageKey.BULLET_1).get();

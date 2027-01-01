@@ -24,7 +24,7 @@ public class AsteroidSpawner implements Spawner<Asteroid> {
     /// Creates an entity at the supplied position, aimed toward the player.
     ///
     /// @param position the world position
-    /// @param player the player associated with this operation
+    /// @param player the player whose position determines the asteroid's initial direction
     /// @return the new entity moving toward the player
     private static Asteroid fromPosition(final Position position, final Player player) {
         // atan2(dy, dx) returns the angle in radians from spawn point to player position
@@ -37,7 +37,7 @@ public class AsteroidSpawner implements Spawner<Asteroid> {
     // spawn an asteroid at a random side of the screen
     /// Spawns an entity from a randomly selected screen edge.
     ///
-    /// @param player the player associated with this operation
+    /// @param player the player whose position determines the asteroid's initial direction
     /// @return the newly created entity
     @Override
     public Asteroid spawn(final Player player) {

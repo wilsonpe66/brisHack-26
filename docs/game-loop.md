@@ -4,7 +4,7 @@
 
 ## Update order
 
-Each world update first polls the gameplay gamepad, edge-detects pause and mute inputs, and pauses or resumes looping audio. A paused world returns before simulation work. `Game` can also call `WorldState.pause()` when the application window loses focus during an active, nonzero-score game.
+Each world update first checks the gameplay Escape flag, polls the gamepad, edge-detects pause and mute inputs, and pauses or resumes looping audio. Escape marks the player dead. A paused world returns before simulation work. `Game` can also call `WorldState.pause()` when the application window loses focus during an active, nonzero-score game.
 
 An active update runs these phases:
 
@@ -12,13 +12,13 @@ An active update runs these phases:
 shooting → alien shooting → spawning → entity updates → collisions → removal → level update
 ```
 
-1. **Shooting:** continuous-fire stamina is drained or recharged from elapsed real time. An available continuous-fire request bypasses the per-shot delay; otherwise a simultaneous normal-fire request falls back to the level cooldown. New projectiles are added to both the render/collision and update sets.
+1. **Shooting:** on Normal and Hard, continuous-fire stamina is drained or recharged from elapsed real time; Easy bypasses the stamina limit. An available continuous-fire request bypasses the per-shot delay; otherwise a simultaneous normal-fire request falls back to the level cooldown. New projectiles are added to both the render/collision and update sets.
 2. **Alien shooting:** every live `Alien`, including `BossAlien`, may return projectiles. New bullets are collected before insertion to avoid modifying the set during iteration.
 3. **Spawning:** asteroids use the global one-second interval. Normal and boss aliens each use the current level's initial delay and recurring interval.
 4. **Updates:** background objects and active world objects run `update()`.
 5. **Collisions:** living objects are checked pairwise in O(n²) time using circle radii; on overlap, each object receives the other object's collision response.
 6. **Removal:** each dead non-bullet object is converted into a moving, expanding `Explosion`; asteroid, alien, and boss deaths select distinct sprites and color ramps. Dead world objects and expired effects are then removed from their respective sets.
-7. **Level update:** the score selects one of 15 difficulty configurations; transitions play a sound and restore some health.
+7. **Level update:** the score selects one of 15 level configurations; transitions play a sound and restore some health.
 
 ## Spawning
 
@@ -38,6 +38,6 @@ Level thresholds and all per-level projectile/enemy tuning are documented in [Co
 
 Starting a new round clears held input flags, stops the thruster loop, and constructs a new `WorldState` with a new centered player, fresh object/background/explosion sets, displayed level 1 (internal level 0), 100 health, a full ten-second continuous-fire reserve, zero score, and new spawn timing. `GamePanel`, its `InputHandler`, and the existing `GameStore` are retained.
 
-From game over, **Retry** starts that fresh world with the currently selected player. **Switch User** creates the fresh world first and then opens the player-selection dialog; canceling the selection does not start the timer.
+From game over, **Retry** starts a fresh world with the currently selected player. **Switch User** opens the player-selection dialog and resets the world after a player is chosen; canceling the selection does not start the timer.
 
 Normal death records the displayed level and final score before opening the game-over screen. Quitting also records the current level and unfinished score when the player is alive and has scored at least one point.

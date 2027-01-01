@@ -10,9 +10,9 @@ public class HealthBar implements Updatable {
     @Getter
     private int displayedHealth; // the number shown on screen
 
-    /// Creates a `HealthBar` with the supplied configuration.
+    /// Creates a health snapshot that follows the supplied player.
     ///
-    /// @param player the player associated with this operation
+    /// @param player the player whose health is tracked
     public HealthBar(final Player player) {
         this.player = player;
         this.displayedHealth = player.getHealth();

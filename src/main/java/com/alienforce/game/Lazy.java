@@ -6,7 +6,7 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 import lombok.Getter;
 
-/// This class is read only either by once a supplier is called or the value being provided.
+/// Caches a supplied value or computes it once on first access.
 ///
 /// @param <ValueType> The value type that is contained within.
 /// @author Peter Wilson
@@ -17,14 +17,14 @@ final class Lazy<ValueType> {
     private Supplier<ValueType> supplier;
     private boolean isLoaded;
 
-    /// Constructor
+    /// Stores a supplier to evaluate when the value is first requested.
     ///
     /// @param supplier the supplier that can generate the computed value. The value can be nullable.
     private Lazy(final Supplier<ValueType> supplier) {
         this.supplier = Objects.requireNonNull(supplier);
     }
 
-    /// Special Constructor to ensure that values themselves can be Suppliers
+    /// Stores an already available value without invoking it as a supplier.
     ///
     /// @param value   the actual value
     /// @param ignored Not used
@@ -64,9 +64,9 @@ final class Lazy<ValueType> {
         return Optional.ofNullable(value);
     }
 
-    /// Returns the stream of the value. If the value is not loaded then it will be constructed from the supplier.
+    /// Returns a zero- or one-element stream, computing the value if necessary.
     ///
-    /// @return a Stream of ValueType.
+    /// @return a stream containing the non-null value, or an empty stream
     Stream<ValueType> stream() {
         return get().stream();
     }

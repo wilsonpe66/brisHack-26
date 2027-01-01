@@ -26,12 +26,12 @@ public class BossAlien extends Alien {
         .map(Optional::get)
         .toList();
 
-    /// Spawn from side of screen with given position and initial velocity.
+    /// Creates a boss alien with the supplied level, spawn position, velocity, and target player.
     ///
     /// @param gameLevel the current level configuration
     /// @param position the world position
     /// @param velocity the movement vector
-    /// @param player the player associated with this operation
+    /// @param player the player targeted by movement and shooting
     public BossAlien(final GameLevel gameLevel, final Position position, final Velocity velocity, final Player player) {
         super(gameLevel, position, velocity, player);
         final double ss = .65 + .8 * Math.random();

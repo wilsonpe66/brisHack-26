@@ -14,7 +14,7 @@ public class AlienSpawner implements Spawner<Alien> {
 
     private static final Random random = new Random();
     protected final WorldState worldState;
-    /// spawns an alien at an offset from one of the sides of the screen, with velocity towards the player position
+    /// Spawn functions for the four screen edges, aimed at the player's current position.
     private final List<Spawner<Alien>> SIDES = List.of(
         player -> fromPosition(new Position(random.nextDouble() * Constants.WIDTH, -Constants.ASTEROID_OFFSET), player), // top
         player -> fromPosition(new Position(random.nextDouble() * Constants.WIDTH, Constants.HEIGHT + Constants.ASTEROID_OFFSET), player), // bottom
@@ -22,7 +22,7 @@ public class AlienSpawner implements Spawner<Alien> {
         player -> fromPosition(new Position(Constants.WIDTH + Constants.ASTEROID_OFFSET, random.nextDouble() * Constants.HEIGHT), player)  // right
     );
 
-    /// Creates a `AlienSpawner` with the supplied configuration.
+    /// Creates an alien spawner for the supplied world.
     ///
     /// @param worldState the world containing the entity
     public AlienSpawner(WorldState worldState) {
@@ -32,7 +32,7 @@ public class AlienSpawner implements Spawner<Alien> {
     /// Creates an entity at the supplied position, aimed toward the player.
     ///
     /// @param position the world position
-    /// @param player the player associated with this operation
+    /// @param player the player the alien will pursue
     /// @return the new entity moving toward the player
     protected Alien fromPosition(final Position position, final Player player) {
         final double angle = player.getPosition().minus(position).getRotation();
@@ -40,9 +40,9 @@ public class AlienSpawner implements Spawner<Alien> {
         return new Alien(worldState.gameLevel(), position, Velocity.fromAngleAndSpeed(angle, alienSpeed), player);
     }
 
-    /// spawn an alien at a random side of the screen
+    /// Spawns an alien at a randomly selected screen edge.
     ///
-    /// @param player the player associated with this operation
+    /// @param player the player the alien will pursue
     /// @return the newly created entity
     @Override
     public Alien spawn(final Player player) {

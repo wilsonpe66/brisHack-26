@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 import lombok.Builder;
 
-/// Stores the player, score, level, and timestamp of a completed game.
+/// Stores the player, difficulty, score, reached level, and time of a game.
 ///
 /// @param name the player name
 /// @param level the level

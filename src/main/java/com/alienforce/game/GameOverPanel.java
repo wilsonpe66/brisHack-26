@@ -30,7 +30,7 @@ public class GameOverPanel extends JPanel implements Themes {
 
     /// Creates a `GameOverPanel` with the supplied configuration.
     ///
-    /// @param game the application or drawing context
+    /// @param game the application window that receives game-over actions
     public GameOverPanel(final Game game) {
         setPreferredSize(new Dimension(Constants.WIDTH, Constants.HEIGHT));
         setBackground(new Color(30, 30, 40));

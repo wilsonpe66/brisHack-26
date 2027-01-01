@@ -21,7 +21,7 @@ import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.cfg.DateTimeFeature;
 import tools.jackson.databind.json.JsonMapper;
 
-/// Persists the player name and the ten most recent game scores as JSON.
+/// Persists player profiles and separate top-ten leaderboards for each difficulty as JSON.
 @Builder(toBuilder = true)
 public final class GameStore {
 
@@ -39,13 +39,13 @@ public final class GameStore {
     private String playerName;
     private Difficulty difficulty;
 
-    /// Creates a `LeaderboardStore` with the supplied configuration.
+    /// Creates a store from the JSON path and its current in-memory game data.
     ///
     /// @param file                    the JSON storage path
-    /// @param leaderBoardByDifficulty the leader board by difficulty
-    /// @param playerDataMap           the personal data by player name
-    /// @param playerName              the player name
-    /// @param difficulty              the game difficulty
+    /// @param leaderBoardByDifficulty the score rankings keyed by difficulty
+    /// @param playerDataMap           the profiles keyed by player name
+    /// @param playerName              the selected player name, if any
+    /// @param difficulty              the active difficulty
     private GameStore(
         final Path file,
         final Map<Difficulty, LeaderBoard> leaderBoardByDifficulty,
@@ -139,26 +139,35 @@ public final class GameStore {
             .anyMatch(name -> name.equalsIgnoreCase(candidate.trim()));
     }
 
-    /// Returns the leaderboard for the requested or currently selected difficulty.
+    /// Returns the leaderboard for the active difficulty.
     ///
-    /// @return the leaderboard for the requested or currently selected difficulty
+    /// @return the active difficulty's leaderboard
     public LeaderBoard leaderBoard() {
         return leaderBoard(difficulty);
     }
 
-    /// Returns the leaderboard for the requested or currently selected difficulty.
+    /// Returns the leaderboard for a specific difficulty.
     ///
     /// @param difficulty the game difficulty
-    /// @return the leaderboard for the requested or currently selected difficulty
+    /// @return the leaderboard for that difficulty
     public LeaderBoard leaderBoard(final Difficulty difficulty) {
         return leaderBoardByDifficulty.get(difficulty);
     }
 
+    /// Returns a player's personal-best scores grouped by difficulty.
+    ///
+    /// @param playerName the stored player name
+    /// @return the player's best-score map, or an empty optional if the profile is absent
     public Optional<PersonalBestByDifficulty> getPersonalBest(final String playerName) {
         return Optional.ofNullable(playerDataMap.get(playerName))
             .map(PlayerData::personalBestByDifficulty);
     }
 
+    /// Returns a player's best score at a specific difficulty.
+    ///
+    /// @param difficulty the difficulty to look up
+    /// @param playerName the stored player name
+    /// @return the score, or an empty optional if the profile or score is absent
     public Optional<PlayerScore> getPersonalBest(final Difficulty difficulty, final String playerName) {
         return getPersonalBest(playerName)
             .map(personalBest -> personalBest.get(difficulty));
@@ -171,56 +180,56 @@ public final class GameStore {
         return playerName;
     }
 
-    /// Returns an immutable copy of the stored player names.
+    /// Returns the names in the profile map's live key-set view.
     ///
-    /// @return an immutable copy of the stored player names
+    /// @return the stored player names
     public Set<String> playerNames() {
         return playerDataMap.keySet();
     }
 
-    /// Returns the player play count, matching the name without regard to case.
+    /// Finds the stored profile for an exact player name.
     ///
     /// @param playerName the player name
-    /// @return the player play count, matching the name without regard to case
+    /// @return the profile, or an empty optional if the name is not a key
     public Optional<PlayerData> playerData(final String playerName) {
         return Optional.ofNullable(playerDataMap.get(playerName));
     }
 
-    /// Returns the player play count, matching the name without regard to case.
+    /// Returns the number of games started by the named player.
     ///
     /// @param name the player name
-    /// @return the player play count, matching the name without regard to case
+    /// @return the recorded play count, or zero if the profile is absent
     public int playCount(final String name) {
         return playerData(name)
             .map(PlayerData::playCount)
             .orElse(0);
     }
 
-    /// Returns the selected difficulty or the named player difficulty.
+    /// Returns the active difficulty.
     ///
-    /// @return the selected difficulty or the named player difficulty
+    /// @return the active difficulty
     public Difficulty difficulty() {
         return difficulty;
     }
 
-    /// Returns the selected difficulty or the named player difficulty.
+    /// Returns a player's saved difficulty, defaulting to normal for an unknown name.
     ///
     /// @param name the player name
-    /// @return the selected difficulty or the named player difficulty
+    /// @return the player's saved difficulty, or normal if absent
     public Difficulty difficulty(final String name) {
         return playerData(name)
             .map(PlayerData::difficulty)
             .orElse(Difficulty.NORMAL);
     }
 
-    /// Stores the selected difficulty for an existing player and saves the data.
+    /// Stores the active difficulty for the selected player and saves the data.
     ///
     /// @param difficulty the game difficulty
     public void setDifficulty(final Difficulty difficulty) {
         setDifficulty(playerName, difficulty);
     }
 
-    /// Stores the selected difficulty for an existing player and saves the data.
+    /// Updates the active difficulty and stores it in the named profile when present.
     ///
     /// @param name       the player name
     /// @param difficulty the game difficulty
@@ -236,7 +245,7 @@ public final class GameStore {
         save();
     }
 
-    /// Increments the play count for an existing player and saves the data.
+    /// Increments an existing player's play count and records when the game started.
     ///
     /// @param name the player name
     public void recordPlay(final String name) {
@@ -286,7 +295,7 @@ public final class GameStore {
         return true;
     }
 
-    /// Adds a completed score and updates the personal best when improved.
+    /// Adds a score to the active difficulty's top ten and updates the selected player's best.
     ///
     /// @param playerScore the completed game score
     public void addPlayerScore(final PlayerScore playerScore) {

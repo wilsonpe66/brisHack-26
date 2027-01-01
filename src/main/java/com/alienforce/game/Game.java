@@ -79,9 +79,7 @@ public class Game extends JFrame {
     private final GameStore gameStore;
     private Rectangle windowedBounds;
     private GraphicsDevice fullScreenDevice;
-    /// -- GETTER -- Returns whether the game is currently displayed in fullscreen mode.
-    ///
-    /// @return `true` while fullscreen is active; otherwise `false`
+    /// Whether the game window currently occupies the display in fullscreen mode.
     @Getter
     private boolean fullScreen;
     private boolean changingDisplayMode;
@@ -353,7 +351,7 @@ public class Game extends JFrame {
         fullScreenDevice = null;
     }
 
-    /// Starts a new game for the selected player, requesting a name when needed.
+    /// Starts a game for the already selected player and records its start.
     public void showGameSameUser() {
         if (playerName == null || playerName.isBlank()) {
             return;
@@ -378,11 +376,11 @@ public class Game extends JFrame {
         showGameSameUser();
     }
 
-    /// Records the completed game and displays its score and leaderboard.
+    /// Records the completed game at its difficulty and displays that ranking.
     ///
-    /// @param level      the level
-    /// @param difficulty the game difficulty
-    /// @param score      the score
+    /// @param level the displayed level reached by the player
+    /// @param difficulty the difficulty used for the completed game
+    /// @param score the final score
     public void showGameOver(final int level, final Difficulty difficulty, final int score) {
         useMenuInputs.set(true);
         gameStore.addPlayerScore(
@@ -402,13 +400,13 @@ public class Game extends JFrame {
 
     }
 
-    /// Returns to the menu with the current player selected.
+    /// Resets the world and starts another game with the current player and difficulty.
     public void restartGameSameUser() {
         gamepanel.reset(gameStore.difficulty());
         showGameSameUser();
     }
 
-    /// Returns to the menu and requests player selection.
+    /// Opens player selection and starts a new game if a profile is chosen.
     public void restartGame() {
         showGameSwitchUser();
     }
@@ -632,12 +630,10 @@ public class Game extends JFrame {
         return true;
     }
 
-    /// Creates a `PlayerSelectionList` with the supplied configuration.
+    /// Groups the player list with its scroll pane.
     ///
-    /// @param pane the pane
-    /// @param list the list Groups the player selection list with its scroll pane.
-    /// @param pane the pane
-    /// @param list the list
+    /// @param pane the scroll pane containing the player list
+    /// @param list the player card list
     private record PlayerSelectionList(JScrollPane pane, JList<PlayerCardInfo> list) {
 
     }
@@ -645,9 +641,9 @@ public class Game extends JFrame {
     /// Contains the player identity and statistics displayed on a selection card.
     ///
     /// @param playerName  the player name
-    /// @param imageKey    the image key
-    /// @param playerScore the completed game score
-    /// @param playerData  the playerData
+    /// @param imageKey the ship image displayed on the card
+    /// @param playerScore the selected difficulty's personal best, if any
+    /// @param playerData the stored play count, difficulty, and last-played time
     public record PlayerCardInfo(
         String playerName,
         ImageKey imageKey,
@@ -678,6 +674,9 @@ public class Game extends JFrame {
                 : "Best set  %s".formatted(playerScore.createTime().format(PLAYER_CARD_DATE));
         }
 
+        /// Formats the most recent game start as a relative time, or a placeholder.
+        ///
+        /// @return the last-played label for this card
         String lastPlayedAsLabel() {
             final LocalDateTime localDateTime = playerData.lastPlayed();
             if (localDateTime == null) {

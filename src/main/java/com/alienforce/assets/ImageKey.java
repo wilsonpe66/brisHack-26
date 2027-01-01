@@ -41,7 +41,7 @@ public enum ImageKey implements AssetKey {
 
     final String resourceId;
 
-    /// Creates a `ImageKey` with the supplied configuration.
+    /// Associates an image key with its path beneath the images resource folder.
     ///
     /// @param resourceId the resource id
     ImageKey(final String resourceId) {

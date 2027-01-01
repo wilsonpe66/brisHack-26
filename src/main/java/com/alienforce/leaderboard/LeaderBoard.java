@@ -10,7 +10,7 @@ import java.util.Optional;
 import lombok.Builder;
 import lombok.ToString;
 
-/// Maintains personal bests and the ten highest retained scores.
+/// Maintains the ten highest scores for one difficulty.
 @ToString
 @Builder(toBuilder = true)
 public class LeaderBoard {
@@ -40,7 +40,7 @@ public class LeaderBoard {
         return Collections.unmodifiableList(scores);
     }
 
-    /// Adds a completed score and updates the personal best when improved.
+    /// Adds a score, sorts by descending score and timestamp, and retains ten entries.
     ///
     /// @param playerScore the completed game score
     public void addPlayerScore(final PlayerScore playerScore) {
@@ -54,9 +54,9 @@ public class LeaderBoard {
             .collect(ArrayList::new, ArrayList::add, ArrayList::addAll);
     }
 
-    /// Returns the score selected by the maximum of the leaderboard comparator.
+    /// Returns the last entry under the descending score comparator.
     ///
-    /// @return the score selected by the maximum of the leaderboard comparator
+    /// @return the last ranked score, or an empty optional when there are no scores
     @JsonIgnore
     public Optional<PlayerScore> getHighestScorer() {
         return scores
