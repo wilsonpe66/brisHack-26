@@ -8,7 +8,8 @@ import com.alienforce.assets.SoundLoopKey;
 import com.alienforce.assets.SoundManager;
 import com.alienforce.entities.Player;
 import com.alienforce.input.GamePadManager;
-import com.alienforce.leaderboard.LeaderboardStore;
+import com.alienforce.leaderboard.GameStore;
+import com.alienforce.leaderboard.PlayerData;
 import com.alienforce.leaderboard.PlayerScore;
 import com.alienforce.utils.Settings;
 import java.awt.BorderLayout;
@@ -26,6 +27,8 @@ import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -73,7 +76,7 @@ public class Game extends JFrame {
     private final GameOverPanel gameOverPanel;
     private final GamePadManager gamePadManager = new GamePadManager(this::gamePadEventHandler);
     private final AtomicBoolean useMenuInputs;
-    private final LeaderboardStore leaderboardStore;
+    private final GameStore gameStore;
     private Rectangle windowedBounds;
     private GraphicsDevice fullScreenDevice;
     /// -- GETTER -- Returns whether the game is currently displayed in fullscreen mode.
@@ -87,10 +90,10 @@ public class Game extends JFrame {
 
     /// Creates a `Game` with its default configuration.
     public Game() {
-        leaderboardStore = LeaderboardStore.load();
-        playerName = leaderboardStore.playerName();
+        gameStore = GameStore.load();
+        playerName = gameStore.playerName();
         final MenuPanel menupanel = new MenuPanel(this);
-        gamepanel = new GamePanel(this, leaderboardStore);
+        gamepanel = new GamePanel(this, gameStore);
         gameOverPanel = new GameOverPanel(this);
         useMenuInputs = new AtomicBoolean(true);
 
@@ -356,7 +359,7 @@ public class Game extends JFrame {
             return;
         }
         useMenuInputs.set(false);
-        leaderboardStore.recordPlay(playerName);
+        gameStore.recordPlay(playerName);
         cardLayout.show(mainContainer, "GAME");
         SoundManager.stop(SoundLoopKey.MENU_MUSIC);
         SoundManager.play(SoundLoopKey.BACK_GROUND);
@@ -382,7 +385,7 @@ public class Game extends JFrame {
     /// @param score      the score
     public void showGameOver(final int level, final Difficulty difficulty, final int score) {
         useMenuInputs.set(true);
-        leaderboardStore.addPlayerScore(
+        gameStore.addPlayerScore(
             PlayerScore
                 .builder()
                 .name(playerName)
@@ -401,7 +404,7 @@ public class Game extends JFrame {
 
     /// Returns to the menu with the current player selected.
     public void restartGameSameUser() {
-        gamepanel.reset(leaderboardStore.difficulty());
+        gamepanel.reset(gameStore.difficulty());
         showGameSameUser();
     }
 
@@ -416,7 +419,7 @@ public class Game extends JFrame {
         final Player player = gamepanel.worldState.getPlayer();
         if (player.isAlive() && player.getScore() > 0) {
             player.die();
-            leaderboardStore.addPlayerScore(
+            gameStore.addPlayerScore(
                 PlayerScore
                     .builder()
                     .name(player.name())
@@ -438,17 +441,17 @@ public class Game extends JFrame {
             ImageKey.SPACE_SHIP_1, ImageKey.SPACE_SHIP_2, ImageKey.SPACE_SHIP_3,
             ImageKey.SPACE_SHIP_4, ImageKey.SPACE_SHIP_5, ImageKey.SPACE_SHIP_6
         );
-        final Map<String, PlayerScore> personalBests = leaderboardStore.leaderBoard().getPersonalBest();
-        final List<PlayerCardInfo> choices = leaderboardStore.playerNames()
+        final List<PlayerCardInfo> choices = gameStore.playerNames()
             .stream()
             .sorted(String::compareToIgnoreCase)
             .map(name -> {
-                final PlayerScore personalBest = leaderboardStore.getPersonalBest(name).get(leaderboardStore.difficulty());
+                final PlayerScore personalBest = gameStore.getPersonalBest(gameStore.difficulty(), name).orElse(null);
                 final int shipNumber = personalBest == null
                     ? Math.floorMod(name.toLowerCase().hashCode(), imageKeys.size())
                     : Player.getShipNumber(personalBest.level());
+
                 return new PlayerCardInfo(
-                    name, imageKeys.get(shipNumber), personalBest, leaderboardStore.playCount(name)
+                    name, imageKeys.get(shipNumber), personalBest, gameStore.playerData(name).get()
                 );
             })
             .toList();
@@ -477,7 +480,7 @@ public class Game extends JFrame {
             difficultyLabel.setFont(ARIA_BOLD);
             difficultyLabel.setForeground(Color.YELLOW);
             final JComboBox<String> difficultyField = new JComboBox<>(Difficulty.labels.toArray(String[]::new));
-            difficultyField.setSelectedItem(leaderboardStore.difficulty().label());
+            difficultyField.setSelectedItem(gameStore.difficulty().label());
             difficultyField.setFont(ARIAL_FONT.deriveFont(Font.BOLD, 16f));
             difficultyField.setBackground(Themes.TABLE_BACKGROUND);
             difficultyField.setForeground(Color.WHITE);
@@ -504,7 +507,7 @@ public class Game extends JFrame {
                 Optional
                     .ofNullable(nameField.getSelectedValue())
                     .map(PlayerCardInfo::playerName)
-                    .map(leaderboardStore::difficulty)
+                    .map(gameStore::difficulty)
                     .ifPresent(difficultyField::setSelectedItem);
             });
 
@@ -523,7 +526,7 @@ public class Game extends JFrame {
                     .map(PlayerCardInfo::playerName);
 
                 if (selectedValue.isPresent()) {
-                    leaderboardStore.setDifficulty(
+                    gameStore.setDifficulty(
                         selectedValue.get(), Difficulty.valueFromLabel((String) difficultyField.getSelectedItem())
                     );
                     optNewName.set(selectedValue);
@@ -558,7 +561,7 @@ public class Game extends JFrame {
 
             final boolean selected = selectPlayerName(selection.get());
             if (selected) {
-                gamepanel.reset(leaderboardStore.difficulty());
+                gamepanel.reset(gameStore.difficulty());
             }
             return selected;
         }
@@ -601,7 +604,7 @@ public class Game extends JFrame {
                 .map(String::trim)
                 .filter(value -> value.length() <= 50)
                 .filter(Predicate.not(String::isEmpty));
-            if (newValue.isPresent() && leaderboardStore.addPlayerName(newValue.get())) {
+            if (newValue.isPresent() && gameStore.addPlayerName(newValue.get())) {
                 modalDialog.dispose();
                 optNewName.set(newValue);
                 return;
@@ -622,10 +625,10 @@ public class Game extends JFrame {
     /// @param name the player name
     /// @return `true` if the stored player was selected
     private boolean selectPlayerName(final String name) {
-        if (!leaderboardStore.selectPlayerName(name)) {
+        if (!gameStore.selectPlayerName(name)) {
             return false;
         }
-        playerName = leaderboardStore.playerName();
+        playerName = gameStore.playerName();
         return true;
     }
 
@@ -644,12 +647,13 @@ public class Game extends JFrame {
     /// @param playerName  the player name
     /// @param imageKey    the image key
     /// @param playerScore the completed game score
-    /// @param playCount   the play count Creates a `PlayerCardInfo` with the supplied configuration.
-    /// @param playerName  the player name
-    /// @param imageKey    the image key
-    /// @param playerScore the completed game score
-    /// @param playCount   the play count
-    public record PlayerCardInfo(String playerName, ImageKey imageKey, PlayerScore playerScore, int playCount) {
+    /// @param playerData  the playerData
+    public record PlayerCardInfo(
+        String playerName,
+        ImageKey imageKey,
+        PlayerScore playerScore,
+        PlayerData playerData
+    ) {
 
         /// Formats the personal best score for a player card.
         ///
@@ -674,11 +678,45 @@ public class Game extends JFrame {
                 : "Best set  %s".formatted(playerScore.createTime().format(PLAYER_CARD_DATE));
         }
 
+        String lastPlayedAsLabel() {
+            final LocalDateTime localDateTime = playerData.lastPlayed();
+            if (localDateTime == null) {
+                return "Last Played —";
+            }
+
+            long duration = Duration.between(localDateTime, LocalDateTime.now()).getSeconds();
+            if (duration < 60) {
+                return "Last Played now";
+            }
+
+            duration /= 60;
+            if (duration < 60) {
+                return "Last Played %s minutes ago".formatted(duration);
+            }
+
+            duration /= 60;
+            if (duration < 24) {
+                return "Last Played %s hours ago".formatted(duration);
+            }
+
+            duration /= 24;
+            if (duration < 31) {
+                return "Last Played %s days ago".formatted(duration);
+            }
+
+            duration /= 31;
+            if (duration < 12) {
+                return "Last Played %s months ago".formatted(duration);
+            }
+
+            return "Last Played more than a year";
+        }
+
         /// Formats the number of recorded plays for a player card.
         ///
         /// @return formats the number of recorded plays for a player card
         String playCountLabel() {
-            return "Plays  %,d".formatted(playCount);
+            return "Plays  %,d".formatted(playerData.playCount());
         }
     }
 
@@ -692,6 +730,7 @@ public class Game extends JFrame {
         private final JLabel bestDateLabel = new JLabel();
         private final JLabel playCountLabel = new JLabel();
         private final JLabel avatarLabel = new JLabel();
+        private final JLabel lastPlayedLabel = new JLabel();
 
         /// Creates a `PlayerCardRenderer` with its default configuration.
         public PlayerCardRenderer() {
@@ -716,6 +755,7 @@ public class Game extends JFrame {
             statsPanel.setOpaque(false);
             statsPanel.add(bestScoreLabel);
             statsPanel.add(bestLevelLabel);
+            statsPanel.add(lastPlayedLabel);
             statsPanel.add(playCountLabel);
             statsPanel.add(bestDateLabel);
             detailsPanel.add(statsPanel, BorderLayout.CENTER);
@@ -746,6 +786,7 @@ public class Game extends JFrame {
             bestLevelLabel.setText(value.bestLevelLabel());
             bestDateLabel.setText(value.bestDateLabel());
             playCountLabel.setText(value.playCountLabel());
+            lastPlayedLabel.setText(value.lastPlayedAsLabel());
 
             final Color background = isSelected
                 ? Themes.TABLE_SELECTION

@@ -36,7 +36,7 @@ Level thresholds and all per-level projectile/enemy tuning are documented in [Co
 
 ## Reset
 
-Starting a new round clears held input flags, stops the thruster loop, and constructs a new `WorldState` with a new centered player, fresh object/background/explosion sets, displayed level 1 (internal level 0), 100 health, a full ten-second continuous-fire reserve, zero score, and new spawn timing. `GamePanel`, its `InputHandler`, and the existing `LeaderboardStore` are retained.
+Starting a new round clears held input flags, stops the thruster loop, and constructs a new `WorldState` with a new centered player, fresh object/background/explosion sets, displayed level 1 (internal level 0), 100 health, a full ten-second continuous-fire reserve, zero score, and new spawn timing. `GamePanel`, its `InputHandler`, and the existing `GameStore` are retained.
 
 From game over, **Retry** starts that fresh world with the currently selected player. **Switch User** creates the fresh world first and then opens the player-selection dialog; canceling the selection does not start the timer.
 

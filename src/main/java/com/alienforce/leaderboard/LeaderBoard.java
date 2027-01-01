@@ -4,9 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import lombok.Builder;
@@ -21,14 +19,18 @@ public class LeaderBoard {
         .comparing(PlayerScore::score).reversed()
         .thenComparing(Comparator.comparing(PlayerScore::createTime).reversed());
 
-    Map<String, PlayerScore> personalBest;
     List<PlayerScore> scores;
 
-    /// Returns an unmodifiable view of personal best scores.
+    /// Creates a `LeaderBoard` with its default configuration.
+    public LeaderBoard() {
+        this(null);
+    }
+
+    /// Creates a `LeaderBoard` with the supplied configuration.
     ///
-    /// @return an unmodifiable view of personal best scores
-    public Map<String, PlayerScore> getPersonalBest() {
-        return Collections.unmodifiableMap(personalBest);
+    /// @param scores the scores
+    public LeaderBoard(final List<PlayerScore> scores) {
+        this.scores = new ArrayList<>(Objects.requireNonNullElseGet(scores, List::of));
     }
 
     /// Returns an unmodifiable view of the retained scores.
@@ -38,31 +40,11 @@ public class LeaderBoard {
         return Collections.unmodifiableList(scores);
     }
 
-    /// Creates a `LeaderBoard` with its default configuration.
-    public LeaderBoard() {
-        this(null,  null);
-    }
-
-    /// Creates a `LeaderBoard` with the supplied configuration.
-    ///
-    /// @param personalBest the personal best
-    /// @param scores the scores
-    public LeaderBoard(final Map<String, PlayerScore> personalBest, final List<PlayerScore> scores) {
-        this.scores = new ArrayList<>(Objects.requireNonNullElseGet(scores, List::of));
-        this.personalBest = Objects.requireNonNullElseGet(personalBest, HashMap::new);
-    }
-
     /// Adds a completed score and updates the personal best when improved.
     ///
     /// @param playerScore the completed game score
     public void addPlayerScore(final PlayerScore playerScore) {
         Objects.requireNonNull(playerScore);
-
-        final String name = playerScore.name();
-        final PlayerScore existingPlayerScore = personalBest.get(name);
-        if (Objects.isNull(existingPlayerScore) || existingPlayerScore.score() < playerScore.score()) {
-            personalBest.put(name, playerScore);
-        }
 
         scores.add(playerScore);
         scores = scores

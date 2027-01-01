@@ -17,7 +17,7 @@ import com.alienforce.game.spawner.AsteroidSpawner;
 import com.alienforce.game.spawner.BossAlienSpawner;
 import com.alienforce.game.spawner.Spawner;
 import com.alienforce.input.InputHandler;
-import com.alienforce.leaderboard.LeaderboardStore;
+import com.alienforce.leaderboard.GameStore;
 import com.alienforce.motion.Position;
 import com.alienforce.motion.Velocity;
 import com.alienforce.utils.AlienConstants;
@@ -45,7 +45,7 @@ public class WorldState {
     private final Generate<Alien> bossAlienGenerator;
     private final InputHandler inputHandler;
     @Getter
-    private final LeaderboardStore leaderBoardStore;
+    private final GameStore leaderBoardStore;
     private final long gameStartTime;
     @Getter
     private final Difficulty difficulty;
@@ -64,11 +64,11 @@ public class WorldState {
     /// Creates a `WorldState` with the supplied configuration.
     ///
     /// @param inputHandler the source of player input
-    /// @param leaderboardStore the persistent player and score store
+    /// @param gameStore the persistent player and score store
     /// @param difficulty the game difficulty
     public WorldState(
         final InputHandler inputHandler,
-        final LeaderboardStore leaderboardStore,
+        final GameStore gameStore,
         final Difficulty difficulty
     ) {
         this.inputHandler = inputHandler;
@@ -85,7 +85,7 @@ public class WorldState {
         alienGenerator = new Generate<>(new AlienSpawner(this));
         bossAlienGenerator = new Generate<>(new BossAlienSpawner(this));
         gameStartTime = System.currentTimeMillis();
-        this.leaderBoardStore = leaderboardStore;
+        this.leaderBoardStore = gameStore;
     }
 
     /// Initializes background planets and the explosion collection.

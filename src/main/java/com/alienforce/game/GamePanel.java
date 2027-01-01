@@ -8,7 +8,7 @@ import com.alienforce.entities.Planet;
 import com.alienforce.entities.Player;
 import com.alienforce.game.ViewPort.ViewPortData;
 import com.alienforce.input.InputHandler;
-import com.alienforce.leaderboard.LeaderboardStore;
+import com.alienforce.leaderboard.GameStore;
 import com.alienforce.motion.Position;
 import com.alienforce.utils.ColorTransition;
 import com.alienforce.utils.Constants;
@@ -40,14 +40,14 @@ public class GamePanel extends JPanel implements ActionListener {
     private final Timer gameTimer;
     private final InputHandler inputHandler;
     private final Game game;
-    private final LeaderboardStore leaderBoardStore;
+    private final GameStore leaderBoardStore;
     WorldState worldState;
 
     /// Creates a `GamePanel` with the supplied configuration.
     ///
     /// @param game the application or drawing context
     /// @param leaderBoardStore the persistent player and score store
-    public GamePanel(final Game game, final LeaderboardStore leaderBoardStore) {
+    public GamePanel(final Game game, final GameStore leaderBoardStore) {
         this.game = game;
         inputHandler = new InputHandler(game);
         this.leaderBoardStore = leaderBoardStore;

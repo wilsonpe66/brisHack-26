@@ -38,7 +38,7 @@ Main
 
 ## Runtime flow
 
-1. `Game` loads `LeaderboardStore`, creates the three panels, starts menu music, and begins polling a gamepad for menu actions.
+1. `Game` loads `GameStore`, creates the three panels, starts menu music, and begins polling a gamepad for menu actions.
 2. PLAY creates a player when none exist. Otherwise, it combines saved player names, play counts, and personal-best records to build dark `PlayerCardInfo` entries and opens the player-selection dialog. The dialog also selects the difficulty. A valid existing or newly created name increments that player's play count, switches to `GamePanel`, changes music, and starts its Swing `Timer`.
 3. Each timer event updates `WorldState`, checks for player death, and repaints the panel.
 4. On death, `Game` records the reached level and score, refreshes the top-ten table, switches back to menu music, and shows `GameOverPanel`.
@@ -70,7 +70,7 @@ All eight planet files preserve transparent pixels outside their circular atmosp
 
 ## Persistence
 
-`LeaderboardStore` uses Jackson to store the selected player, known player names, and the ten highest-ranked score records in:
+`GameStore` uses Jackson to store the selected player, known player names, and the ten highest-ranked score records in:
 
 ```text
 ~/.alien-force/.alien-force-leaderboard.json
