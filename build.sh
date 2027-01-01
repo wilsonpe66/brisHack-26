@@ -9,7 +9,7 @@ project_version=1.2.0-SNAPSHOT
 project_dir="$(pwd)"
 project_build_dir="target"
 package_root="${project_build_dir}/debian-package-root"
-package_file="$(find "${project_build_dir}/alien-force_${project_version}_all.deb")"
+package_file="${project_build_dir}/alien-force_${project_version}_all.deb"
 
 mvn clean package
 
